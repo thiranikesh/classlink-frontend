@@ -12,7 +12,7 @@ ClassLink is a multi-tenant management system for Sri Lankan tuition institutes.
 
 `docs` is not inside either Git repository.
 
-**Current state:** both projects are still unmodified starters. The structure below is the agreed design, not existing code; check what exists before relying on it. Read the relevant sections of both documents before implementing a feature. Where they differ, `architecture.md` section 13.2 lists the differences and takes precedence.
+**Current state:** phase 1 of `spec.md` section 13 (foundation) is built: sign-up and approval, login, settings, staff, audit log and the SMS queue. Later phases are still design, so check what exists before relying on it. Read the relevant sections of both documents before implementing a feature. Where they differ, `architecture.md` section 13.2 lists the differences and takes precedence.
 
 ## Working rules (shared by both repositories)
 
@@ -33,9 +33,12 @@ npm run dev
 npm run build
 npm run lint
 npm run preview
+npm test                                    # all tests, once
+npx vitest run src/test/routes.test.jsx     # one file
+npx vitest run -t "money is shown"          # tests matching a name
 ```
 
-No frontend test runner is installed yet.
+The API address comes from `VITE_API_BASE_URL` (see `.env.example`) and defaults to `http://localhost:8080/api/v1`. The dev server must stay on port 5173, which the backend allows in CORS.
 
 Backend (run in `../classlink`; use `mvnw.cmd` in PowerShell):
 
@@ -47,12 +50,14 @@ Backend (run in `../classlink`; use `mvnw.cmd` in PowerShell):
 ./mvnw package                                              # builds the WAR
 ```
 
-The backend compiles, but starting it and running `contextLoads` both need a datasource. None is configured in `application.properties` yet, so they fail with "Failed to determine a suitable driver class".
+Starting the backend needs MySQL and a `.env` file in `../classlink`: copy `.env.example` and fill in the database login and `JWT_SECRET`. Flyway creates the tables.
+
+Backend tests need a real MySQL too, in a separate database (default `classlink_test` on localhost). Set `TEST_DB_URL`, `TEST_DB_USERNAME` and `TEST_DB_PASSWORD` as environment variables, because tests must never use the database holding real data.
 
 ## Stack
 
-- Frontend: React 19, Vite 8, JavaScript (not TypeScript). Planned: Tailwind, shadcn/ui in JavaScript mode, Axios, TanStack Query, Formik with Yup, React Router, react-i18next.
-- Backend: Spring Boot 4.2, Java 17, JPA/Hibernate, MySQL, WAR packaging. Planned: Spring Security with JWT, Flyway, Spring AI 2.1.
+- Frontend: React 19, Vite 8, JavaScript (not TypeScript), Tailwind 4, shadcn/ui in JavaScript mode, Axios, TanStack Query, Formik with Yup, React Router, react-i18next, Vitest.
+- Backend: Spring Boot 4.2, Java 17, JPA/Hibernate, MySQL, Spring Security with JWT, Flyway, Lombok, WAR packaging. Planned: Spring AI 2.1.
 
 ## Frontend architecture
 
@@ -61,7 +66,8 @@ The backend compiles, but starting it and running `contextLoads` both need a dat
 - The access token is kept in memory only, never in localStorage. Concurrent 401s share a single refresh, then retry.
 - Protected files (receipts, materials, photos) must be downloaded through Axios, because plain links cannot send the token.
 - shadcn's form component targets React Hook Form, so use the project's own `FormField` with Formik.
-- All user-facing text goes through i18n in English and Sinhala.
+- All user-facing text goes through i18n in English and Sinhala. A test fails if the two files differ in keys or placeholders.
+- Yup messages are translation keys. A new backend error code needs a text under `errors` in both languages.
 
 ## Backend architecture
 
