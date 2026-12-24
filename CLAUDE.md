@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project layout
+
+ClassLink is a multi-tenant management system for Sri Lankan tuition institutes. This repository is the React frontend. Its siblings in the parent folder are:
+
+- `../classlink`: Spring Boot backend, a separate Git repository
+- `../docs/spec.md`: what the system does. Requirements have IDs such as `FEE-3` and `TEN-2`.
+- `../docs/architecture.md`: how it is built, including folder structures, JWT, CORS, RAG and SMS
+
+`docs` is not inside either Git repository.
+
+**Current state:** both projects are still unmodified starters. The structure below is the agreed design, not existing code; check what exists before relying on it. Read the relevant sections of both documents before implementing a feature. Where they differ, `architecture.md` section 13.2 lists the differences and takes precedence.
+
+## Working rules (shared by both repositories)
+
+Keep this section identical in both `CLAUDE.md` files.
+
+- **Branches:** develop every new feature on its own branch, created from an up-to-date `development` and named `feat/feature_name` (e.g. `feat/fee_collection`). Never develop a feature directly on `development` or `main`. If a feature changes both repositories, use the same branch name in each.
+- **Commits:** keep a clean history in both repositories. Make small commits that each hold one logical change, with a clear message such as `feat: add fee waiver form` or `fix: correct pro-rata rounding`. Do not mix unrelated changes or use vague messages like "update".
+- **Currency:** show every amount with `Rs.`, e.g. `Rs. 2,000.00`, on screens, receipts, reports, exports and SMS. Do not show `LKR`, `₨` or `$`. Store and send amounts as plain numbers, without the symbol.
+- **UI/UX:** build frontend pages with modern UI and UX: clear visual hierarchy, consistent spacing, responsive layouts, accessible controls, and proper loading, empty, error and success states. Use shadcn/ui and Tailwind.
+
+## Commands
+
+Frontend (run here):
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+npm run preview
+```
+
+No frontend test runner is installed yet.
+
+Backend (run in `../classlink`; use `mvnw.cmd` in PowerShell):
+
+```bash
+./mvnw spring-boot:run
+./mvnw test
+./mvnw test -Dtest=ClasslinkApplicationTests                # one class
+./mvnw test -Dtest=ClasslinkApplicationTests#contextLoads   # one method
+./mvnw package                                              # builds the WAR
+```
+
+The backend compiles, but starting it and running `contextLoads` both need a datasource. None is configured in `application.properties` yet, so they fail with "Failed to determine a suitable driver class".
+
+## Stack
+
+- Frontend: React 19, Vite 8, JavaScript (not TypeScript). Planned: Tailwind, shadcn/ui in JavaScript mode, Axios, TanStack Query, Formik with Yup, React Router, react-i18next.
+- Backend: Spring Boot 4.2, Java 17, JPA/Hibernate, MySQL, WAR packaging. Planned: Spring Security with JWT, Flyway, Spring AI 2.1.
+
+## Frontend architecture
+
+- Data flows page → hook (TanStack Query) → `src/api/*` → one shared Axios client.
+- `src/pages/<role>/` holds one component per route. `src/components/` holds reusable components, which take props only: they never call the API or import pages.
+- The access token is kept in memory only, never in localStorage. Concurrent 401s share a single refresh, then retry.
+- Protected files (receipts, materials, photos) must be downloaded through Axios, because plain links cannot send the token.
+- shadcn's form component targets React Hook Form, so use the project's own `FormField` with Formik.
+- All user-facing text goes through i18n in English and Sinhala.
+
+## Backend architecture
+
+Packages under `me.thirannikesh.classlink` are split by layer, then by module (`controller/fee`, `service/impl/fee`): Controller → DTO → Service interface and impl → Repository → Entity. Entities never leave the service layer. Transactions live in service implementations.
+
+Rules that span several layers:
+
+- **Tenant isolation is the most critical rule.** The institute comes only from the verified JWT, never from request input, and must be set before the transaction opens because Hibernate `@TenantId` reads it at that point. Native SQL bypasses the filter, so it must include `institute_id`. Jobs and background threads must set the institute explicitly.
+- Another institute's record, or one the user does not own, returns 404. A wrong role returns 403.
+- Every request checks the JWT's token version against the database, so deactivation takes effect immediately.
+- SMS messages are saved to `sms_message` in the same transaction as the change, then sent by a background job. Never call the SMS or AI provider inside a transaction.
+- Payments are never edited or deleted, only voided. Fee status is calculated, not stored. Money is `DECIMAL(10,2)`.
+- Audited changes and their audit entry share one transaction. `spec.md` section 4.12 lists them.
+- Errors use RFC 9457 with a code the frontend translates. Security filter errors must use the same format.
+- AI prompts never include names, phone numbers or student IDs. The backend, not the model, decides whether an answer is labelled as coming from class materials.
+- Do not switch the AI provider to Gemini: its terms prohibit apps likely to be used by under-18s.
