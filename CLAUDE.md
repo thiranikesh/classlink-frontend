@@ -1,0 +1,86 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project layout
+
+ClassLink is a multi-tenant management system for Sri Lankan tuition institutes. This repository is the React frontend. Its siblings in the parent folder are:
+
+- `../classlink`: Spring Boot backend, a separate Git repository
+- `../docs/spec.md`: what the system does. Requirements have IDs such as `FEE-3` and `TEN-2`.
+- `../docs/architecture.md`: how it is built, including folder structures, JWT, CORS, RAG and SMS
+
+`docs` is not inside either Git repository.
+
+**Current state:** phase 1 of `spec.md` section 13 (foundation) is built: sign-up and approval, login, settings, staff, audit log and the SMS queue. From phase 2, student registration with parents is built (STU-1 to STU-4, STU-8 to STU-10), with logins for students and parents (ACC-1, ACC-2, ACC-4), but without photos, cards or enrolment. Students and parents see only a welcome page. Later phases are still design, so check what exists before relying on it. `../docs/brief-checklist.md` lists what the assignment asks for, what is done and what to build next. Read the relevant sections of both documents before implementing a feature. Where they differ, `architecture.md` section 13.2 lists the differences and takes precedence.
+
+## Working rules (shared by both repositories)
+
+Keep this section identical in both `CLAUDE.md` files.
+
+- **Branches:** develop every new feature on its own branch, created from an up-to-date `development` and named `feat/feature_name` (e.g. `feat/fee_collection`). Never develop a feature directly on `development` or `main`. If a feature changes both repositories, use the same branch name in each.
+- **Commits:** keep a clean history in both repositories. Make small commits that each hold one logical change, with a clear message such as `feat: add fee waiver form` or `fix: correct pro-rata rounding`. Do not mix unrelated changes or use vague messages like "update".
+- **Currency:** show every amount with `Rs.`, e.g. `Rs. 2,000.00`, on screens, receipts, reports, exports and SMS. Do not show `LKR`, `₨` or `$`. Store and send amounts as plain numbers, without the symbol.
+- **UI/UX:** build frontend pages with modern UI and UX: clear visual hierarchy, consistent spacing, responsive layouts, accessible controls, and proper loading, empty, error and success states. Use shadcn/ui and Tailwind.
+
+## Commands
+
+Frontend (run here):
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+npm run preview
+npm test                                    # all tests, once
+npx vitest run src/test/routes.test.jsx     # one file
+npx vitest run -t "money is shown"          # tests matching a name
+```
+
+Each institute has its own address: `http://sipwin.localhost:5173` locally, `https://sipwin.example.lk` in production (set `VITE_MAIN_HOST`). `src/lib/address.js` reads the institute from it. The API is expected on the same host as the page, on port 8080 in development and under `/api/v1` in production, so that each institute keeps its own login cookie. The dev server must stay on port 5173, which the backend allows in CORS.
+
+Backend (run in `../classlink`; use `mvnw.cmd` in PowerShell):
+
+```bash
+./mvnw spring-boot:run
+./mvnw test
+./mvnw test -Dtest=ClasslinkApplicationTests                # one class
+./mvnw test -Dtest=ClasslinkApplicationTests#contextLoads   # one method
+./mvnw package                                              # builds the WAR
+```
+
+Starting the backend needs MySQL and a `.env` file in `../classlink`: copy `.env.example` and fill in the database login and `JWT_SECRET`. Flyway creates the tables.
+
+Backend tests need a real MySQL too, in a separate database (default `classlink_test` on localhost). Set `TEST_DB_URL`, `TEST_DB_USERNAME` and `TEST_DB_PASSWORD` as environment variables, because tests must never use the database holding real data.
+
+## Stack
+
+- Frontend: React 19, Vite 8, JavaScript (not TypeScript), Tailwind 4, shadcn/ui in JavaScript mode, Axios, TanStack Query, Formik with Yup, React Router, react-i18next, Vitest.
+- Backend: Spring Boot 4.2, Java 17, JPA/Hibernate, MySQL, Spring Security with JWT, Flyway, Lombok, WAR packaging. Planned: Spring AI 2.1.
+
+## Frontend architecture
+
+- Data flows page → hook (TanStack Query) → `src/api/*` → one shared Axios client.
+- `src/pages/<role>/` holds one component per route. `src/components/` holds reusable components, which take props only: they never call the API or import pages.
+- The access token is kept in memory only, never in localStorage. Concurrent 401s share a single refresh, then retry.
+- Protected files (receipts, materials, photos) must be downloaded through Axios, because plain links cannot send the token.
+- shadcn's form component targets React Hook Form, so use the project's own `FormField` with Formik.
+- All user-facing text goes through i18n in English and Sinhala. A test fails if the two files differ in keys or placeholders.
+- Yup messages are translation keys. A new backend error code needs a text under `errors` in both languages.
+
+## Backend architecture
+
+Packages under `me.thirannikesh.classlink` are split by layer, then by module (`controller/fee`, `service/impl/fee`): Controller → DTO → Service interface and impl → Repository → Entity. Entities never leave the service layer. Transactions live in service implementations.
+
+Rules that span several layers:
+
+- **Tenant isolation is the most critical rule.** The institute comes only from the verified JWT, never from request input, and must be set before the transaction opens because Hibernate `@TenantId` reads it at that point. Native SQL bypasses the filter, so it must include `institute_id`. Jobs and background threads must set the institute explicitly.
+- Another institute's record, or one the user does not own, returns 404. A wrong role returns 403.
+- Every request checks the JWT's token version against the database, so deactivation takes effect immediately.
+- SMS messages are saved to `sms_message` in the same transaction as the change, then sent by a background job. Never call the SMS or AI provider inside a transaction.
+- Payments are never edited or deleted, only voided. Fee status is calculated, not stored. Money is `DECIMAL(10,2)`.
+- Audited changes and their audit entry share one transaction. `spec.md` section 4.12 lists them.
+- Errors use RFC 9457 with a code the frontend translates. Security filter errors must use the same format.
+- AI prompts never include names, phone numbers or student IDs. The backend, not the model, decides whether an answer is labelled as coming from class materials.
+- Do not switch the AI provider to Gemini: its terms prohibit apps likely to be used by under-18s.

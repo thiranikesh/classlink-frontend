@@ -1,0 +1,24 @@
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
+
+const TONES = {
+  ACTIVE: 'border-success/30 bg-success/10 text-success',
+  PENDING: 'border-warning/30 bg-warning/10 text-warning',
+  SUSPENDED: 'border-destructive/30 bg-destructive/10 text-destructive',
+  REJECTED: 'border-destructive/30 bg-destructive/10 text-destructive',
+}
+
+export default function StatusBadge({ status }) {
+  const { t } = useTranslation()
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
+        TONES[status] ?? 'bg-muted text-muted-foreground',
+      )}
+    >
+      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      {t(`status.${status}`)}
+    </span>
+  )
+}
