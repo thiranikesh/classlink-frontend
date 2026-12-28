@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { instituteCodeFrom, instituteUrl } from '@/lib/address'
-import { formatMoney, formatPhone } from '@/lib/format'
+import { formatMoney, formatPhone, formatTime } from '@/lib/format'
 import en from '@/locales/en/translation.json'
 import si from '@/locales/si/translation.json'
 import { mobile } from '@/validation/common'
@@ -16,6 +16,10 @@ test('mobile numbers are shown and checked in the local form', async () => {
     expect(await mobile.isValid(value)).toBe(true)
   }
   expect(await mobile.isValid('0112345678')).toBe(false)
+})
+
+test('class times are shown in the 12-hour form', () => {
+  expect(['00:15:00', '09:05', '12:00:00', '16:30:00', undefined].map(formatTime)).toEqual(['12:15 am', '9:05 am', '12:00 pm', '4:30 pm', ''])
 })
 
 test('both languages have the same texts and placeholders', () => {
