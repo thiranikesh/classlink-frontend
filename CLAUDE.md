@@ -38,7 +38,7 @@ npx vitest run src/test/routes.test.jsx     # one file
 npx vitest run -t "money is shown"          # tests matching a name
 ```
 
-The API address comes from `VITE_API_BASE_URL` (see `.env.example`) and defaults to `http://localhost:8080/api/v1`. The dev server must stay on port 5173, which the backend allows in CORS.
+Each institute has its own address: `http://sipwin.localhost:5173` locally, `https://sipwin.example.lk` in production (set `VITE_MAIN_HOST`). `src/lib/address.js` reads the institute from it. The API is expected on the same host as the page, on port 8080 in development and under `/api/v1` in production, so that each institute keeps its own login cookie. The dev server must stay on port 5173, which the backend allows in CORS.
 
 Backend (run in `../classlink`; use `mvnw.cmd` in PowerShell):
 
