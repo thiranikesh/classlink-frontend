@@ -31,6 +31,7 @@
   "nav": {
     "home": "Home",
     "institutes": "Institutes",
+    "students": "Students",
     "staff": "Staff",
     "auditLog": "Change history",
     "settings": "Settings"
@@ -80,7 +81,11 @@
     "studentAiDailyLimit": "AI questions per student each day",
     "smsLimit": "SMS per month",
     "aiLimit": "AI requests per month",
-    "logo": "Logo"
+    "logo": "Logo",
+    "dateOfBirth": "Date of birth",
+    "school": "School",
+    "grade": "Grade",
+    "relationship": "Relationship"
   },
   "validation": {
     "required": "Fill in this field",
@@ -95,7 +100,9 @@
     "passwordShort": "Use at least 8 characters",
     "passwordMatch": "The two passwords are different",
     "instituteCode": "Use 3 to 12 small letters or numbers, starting with a letter",
-    "absentAfterLate": "This must be more than the late time"
+    "absentAfterLate": "This must be more than the late time",
+    "pastDate": "Enter a date before today",
+    "consent": "Consent is needed to register a student"
   },
   "errors": {
     "UNEXPECTED_ERROR": "Something went wrong. Try again.",
@@ -126,7 +133,14 @@
     "LOGO_TOO_LARGE": "The logo can be at most 1 MB and 2000 pixels on each side.",
     "INVALID_LOGO": "The logo must be a PNG or JPEG picture.",
     "FILE_TOO_LARGE": "This file is too large.",
-    "NO_LOGO": "No logo has been added."
+    "NO_LOGO": "No logo has been added.",
+    "STUDENT_NOT_FOUND": "This student was not found.",
+    "PARENT_NOT_FOUND": "This parent was not found.",
+    "PARENT_REQUIRED": "A student under 18 needs a parent or guardian.",
+    "ONE_PRIMARY_PARENT": "Choose one main contact.",
+    "DUPLICATE_PARENT": "The same parent was entered twice.",
+    "PARENT_EXISTS": "Another parent already uses this mobile number. Use their registered name to link them.",
+    "POSSIBLE_DUPLICATE": "A student with this name and date of birth is already registered. Check the list, or add them anyway."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -214,6 +228,48 @@
     "allRoles": "All roles",
     "empty": "No staff yet",
     "emptyText": "Add your teachers and office staff to begin."
+  },
+  "students": {
+    "text": "Register students, and keep their details and parents up to date.",
+    "student": "Student",
+    "contact": "Main contact",
+    "gradeNumber": "Grade {{grade}}",
+    "search": "Search by name, ID or mobile",
+    "allGrades": "All grades",
+    "allStatuses": "All statuses",
+    "empty": "No students yet",
+    "emptyText": "Add your first student to begin.",
+    "add": "Add student",
+    "addAnyway": "Add anyway",
+    "addText": "The student ID is given automatically when you save.",
+    "added": "Student added. The ID is {{studentNo}}.",
+    "edit": "Edit student",
+    "editStudent": "Edit {{name}}",
+    "genderOptional": "Gender (optional)",
+    "mobileOptional": "Student's mobile (optional)",
+    "genders": {
+      "NOT_GIVEN": "Not given",
+      "FEMALE": "Female",
+      "MALE": "Male"
+    },
+    "parents": "Parents and guardians",
+    "parentsText": "Needed for students under 18. Enter the mobile first to find a parent who is already registered.",
+    "parentNumber": "Parent {{number}}",
+    "addParent": "Add another parent",
+    "removeParent": "Remove parent {{number}}",
+    "primaryParent": "Main contact",
+    "parentFound": "This number belongs to {{name}}.",
+    "parentLinked": "{{name}} is already registered and will be linked.",
+    "useParent": "Link this parent",
+    "relationships": {
+      "MOTHER": "Mother",
+      "FATHER": "Father",
+      "GUARDIAN": "Guardian"
+    },
+    "consent": "Consent received",
+    "consentHint": "The main contact, or an adult student, agrees that the institute may keep these details and use them for SMS and AI features.",
+    "active": "Studying here",
+    "activeHint": "Turn off when the student leaves. Their records are kept."
   },
   "settings": {
     "text": "These apply to your whole institute.",
