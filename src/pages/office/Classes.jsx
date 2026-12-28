@@ -14,7 +14,7 @@ import { useDebounced } from '@/hooks/useDebounced'
 import { formatMoney } from '@/lib/format'
 import ClassDialog from './ClassDialog'
 import { GRADES } from './grades'
-import { slotText } from './timetable'
+import { slotText } from '@/lib/timetable'
 
 export default function Classes() {
   const { t } = useTranslation()

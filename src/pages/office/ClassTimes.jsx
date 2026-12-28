@@ -4,22 +4,27 @@ import { useTranslation } from 'react-i18next'
 import DataTable from '@/components/common/DataTable'
 import EmptyState from '@/components/common/EmptyState'
 import Notice from '@/components/common/Notice'
+import SessionMenu from '@/components/common/SessionMenu'
+import StatusBadge from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { useEndSlot, useSessions } from '@/hooks/useClasses'
-import { formatDate } from '@/lib/format'
+import SessionDialog from '@/pages/shared/SessionDialog'
+import { formatDate, formatLocal } from '@/lib/format'
 import { today } from '@/validation/studentSchemas'
 import SlotDialog from './SlotDialog'
 import StopDialog from './StopDialog'
-import { slotText, timeRange, weekday } from './timetable'
+import { canChange, slotText, timeRange, weekday } from '@/lib/timetable'
 
 function UpcomingDates({ classId }) {
   const { t } = useTranslation()
   const [page, setPage] = useState(0)
+  const [changing, setChanging] = useState(null)
   const query = useSessions({ classId, page, size: 5 })
   const columns = [
     {
       key: 'date',
       header: t('classes.date'),
+      className: 'whitespace-normal [td&]:align-top',
       cell: ({ startsAt }) => {
         const date = startsAt.slice(0, 10)
         return (
@@ -33,19 +38,36 @@ function UpcomingDates({ classId }) {
     {
       key: 'time',
       header: t('classes.time'),
-      className: 'whitespace-normal',
-      cell: ({ startsAt, endsAt, hallName }) => (
+      className: 'whitespace-normal [td&]:align-top',
+      cell: ({ startsAt, endsAt, hallName, status, reason, originalStartsAt, originalHallName }) => (
         <>
-          <p>{timeRange(startsAt.slice(11), endsAt.slice(11))}</p>
+          <p className={status === 'CANCELLED' ? 'line-through' : undefined}>{timeRange(startsAt.slice(11), endsAt.slice(11))}</p>
           <p className="text-xs text-muted-foreground">{hallName}</p>
+          {status !== 'SCHEDULED' && (
+            <div className="mt-1.5 space-y-1 text-xs">
+              <StatusBadge status={status} />
+              {status === 'MOVED' && <p>{t('sessions.movedFrom', { date: formatLocal(originalStartsAt), hall: originalHallName })}</p>}
+              <p className="text-muted-foreground">{t('sessions.reason', { reason })}</p>
+            </div>
+          )}
         </>
       ),
+    },
+    {
+      key: 'change',
+      header: <span className="sr-only">{t('common.change')}</span>,
+      className: 'px-2 text-right [td&]:align-top',
+      cell: (session) =>
+        canChange(session) && (
+          <SessionMenu label={t('sessions.change', { name: session.className, time: formatLocal(session.startsAt) })} onChoose={(action) => setChanging({ session, action })} />
+        ),
     },
   ]
   return (
     <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <h2 className="border-b px-4 py-4 font-semibold">{t('classes.upcoming')}</h2>
       <DataTable columns={columns} query={query} onPageChange={setPage} empty={<EmptyState icon={CalendarDays} title={t('classes.noUpcoming')} />} />
+      {changing && <SessionDialog {...changing} onClose={() => setChanging(null)} />}
     </section>
   )
 }
@@ -118,7 +140,7 @@ export default function ClassTimes({ tuitionClass }) {
       {ending && (
         <StopDialog
           title={t('classes.endTime')}
-          description={t('classes.endTimeText')}
+          description={[t('classes.endTimeText'), tuitionClass.enrolled > 0 && t('classes.smsNote')].filter(Boolean).join(' ')}
           earliest={ending.validFrom}
           doneText={t('classes.timeEnded')}
           onStop={(from) => endSlot({ classId: tuitionClass.id, slotId: ending.id, from })}

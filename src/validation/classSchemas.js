@@ -26,15 +26,20 @@ export const classSchema = Yup.object({
   startDate: Yup.string().required('validation.required'),
 })
 
-export const slotSchema = Yup.object({
-  dayOfWeek: chosen,
+const time = {
   startTime: Yup.string().required('validation.required'),
   endTime: Yup.string()
     .required('validation.required')
     .test('afterStart', 'validation.endAfterStart', (value, { parent }) => !value || !parent.startTime || value > parent.startTime),
   hallId: chosen,
-  from: fromToday,
-})
+}
+
+export const slotSchema = Yup.object({ dayOfWeek: chosen, ...time, from: fromToday })
+
+/** The reason is part of the SMS, so it is kept short. */
+const reason = requiredText(100)
+export const cancelSessionSchema = Yup.object({ reason })
+export const moveSessionSchema = Yup.object({ date: fromToday, ...time, reason })
 
 export const enrolSchema = Yup.object({ student: Yup.object().nullable().required('validation.chooseStudent'), startDate: fromToday })
 export const stopSchema = Yup.object({ from: fromToday })

@@ -25,6 +25,11 @@ export function formatTime(value) {
   return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'am' : 'pm'}`
 }
 
+/** Shows the local time 2026-12-29T16:00:00 as 29 Dec 2026, 4:00 pm */
+export function formatLocal(value) {
+  return value ? `${formatDate(value.slice(0, 10))}, ${formatTime(value.slice(11))}` : ''
+}
+
 /** Shows +94771234567 as 077 123 4567 */
 export function formatPhone(value) {
   const match = /^\+94(\d{2})(\d{3})(\d{4})$/.exec(value ?? '')
