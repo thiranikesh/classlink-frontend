@@ -1,0 +1,122 @@
+import { GraduationCap, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import DataTable from '@/components/common/DataTable'
+import EmptyState from '@/components/common/EmptyState'
+import FilterSelect from '@/components/common/FilterSelect'
+import PageHeader from '@/components/common/PageHeader'
+import SearchInput from '@/components/common/SearchInput'
+import StatusBadge from '@/components/common/StatusBadge'
+import { Button } from '@/components/ui/button'
+import { useDebounced } from '@/hooks/useDebounced'
+import { useStudents } from '@/hooks/useStudents'
+import { formatPhone } from '@/lib/format'
+import { GRADES } from './grades'
+import StudentDialog from './StudentDialog'
+
+export default function Students() {
+  const { t } = useTranslation()
+  const [filters, setFilters] = useState({ search: '', grade: null, status: null })
+  const [page, setPage] = useState(0)
+  const [editing, setEditing] = useState(null)
+  const search = useDebounced(filters.search)
+  const query = useStudents({
+    page,
+    search: search || undefined,
+    grade: filters.grade ?? undefined,
+    status: filters.status ?? undefined,
+  })
+  const change = (name) => (value) => {
+    setFilters((current) => ({ ...current, [name]: value }))
+    setPage(0)
+  }
+
+  const columns = [
+    {
+      key: 'name',
+      header: t('students.student'),
+      cell: (student) => (
+        <>
+          <p className="font-medium">{student.fullName}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">{student.studentNo}</p>
+        </>
+      ),
+    },
+    { key: 'grade', header: t('fields.grade'), cell: (student) => t('students.gradeNumber', { grade: student.grade }) },
+    { key: 'school', header: t('fields.school'), className: 'hidden md:table-cell', cell: (student) => student.school },
+    {
+      key: 'contact',
+      header: t('students.contact'),
+      cell: (student) => {
+        const parent = student.parents.find((person) => person.primary)
+        return parent ? (
+          <>
+            <p>{parent.fullName}</p>
+            <p className="text-xs text-muted-foreground tabular-nums">{formatPhone(parent.mobile)}</p>
+          </>
+        ) : (
+          formatPhone(student.mobile) || '–'
+        )
+      },
+    },
+    { key: 'status', header: t('fields.status'), cell: (student) => <StatusBadge status={student.status} /> },
+    {
+      key: 'edit',
+      header: <span className="sr-only">{t('common.edit')}</span>,
+      className: 'text-right',
+      cell: (student) => (
+        <Button variant="outline" size="sm" onClick={() => setEditing(student)} aria-label={t('students.editStudent', { name: student.fullName })}>
+          {t('common.edit')}
+        </Button>
+      ),
+    },
+  ]
+  const add = (
+    <Button onClick={() => setEditing({})}>
+      <Plus aria-hidden />
+      {t('students.add')}
+    </Button>
+  )
+  const filtered = Boolean(filters.search || filters.grade || filters.status)
+  return (
+    <>
+      <PageHeader title={t('nav.students')} description={t('students.text')}>
+        {add}
+      </PageHeader>
+      <div className="mb-4 flex flex-wrap gap-3">
+        <SearchInput label={t('students.search')} value={filters.search} onChange={change('search')} />
+        <FilterSelect
+          label={t('fields.grade')}
+          allLabel={t('students.allGrades')}
+          value={filters.grade}
+          onChange={change('grade')}
+          options={GRADES.map((grade) => ({ value: grade, label: t('students.gradeNumber', { grade }) }))}
+        />
+        <FilterSelect
+          label={t('fields.status')}
+          allLabel={t('students.allStatuses')}
+          value={filters.status}
+          onChange={change('status')}
+          options={['ACTIVE', 'INACTIVE'].map((status) => ({ value: status, label: t(`status.${status}`) }))}
+        />
+      </div>
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <DataTable
+          columns={columns}
+          query={query}
+          onPageChange={setPage}
+          empty={
+            <EmptyState
+              icon={GraduationCap}
+              title={t(filtered ? 'common.noMatches' : 'students.empty')}
+              description={t(filtered ? 'common.changeFilters' : 'students.emptyText')}
+            >
+              {!filtered && add}
+            </EmptyState>
+          }
+        />
+      </section>
+      {editing && <StudentDialog student={editing} onClose={() => setEditing(null)} />}
+    </>
+  )
+}

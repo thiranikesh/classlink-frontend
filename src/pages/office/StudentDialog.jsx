@@ -1,0 +1,166 @@
+import { FieldArray, Form, Formik } from 'formik'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import FormError from '@/components/common/FormError'
+import FormField from '@/components/common/FormField'
+import SubmitButton from '@/components/common/SubmitButton'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useSaveStudent } from '@/hooks/useStudents'
+import { showFormError } from '@/lib/errors'
+import { formatPhone } from '@/lib/format'
+import { isAdult, studentSchema, studentUpdateSchema, today } from '@/validation/studentSchemas'
+import { GRADES } from './grades'
+import ParentFields from './ParentFields'
+
+const MAX_PARENTS = 4
+const NOT_GIVEN = 'NOT_GIVEN'
+
+let lastKey = 0
+const newParent = () => ({ key: `new-${++lastKey}`, fullName: '', mobile: '', relationship: 'MOTHER' })
+
+function initialValues(student) {
+  const parents = student.parents?.map((parent) => ({ ...parent, key: parent.id, mobile: formatPhone(parent.mobile) }))
+  return {
+    fullName: student.fullName ?? '',
+    dateOfBirth: student.dateOfBirth ?? '',
+    gender: student.gender ?? NOT_GIVEN,
+    school: student.school ?? '',
+    grade: student.grade ? String(student.grade) : '',
+    address: student.address ?? '',
+    mobile: formatPhone(student.mobile),
+    parents: parents ?? [newParent()],
+    primaryParent: Math.max(0, parents?.findIndex((parent) => parent.primary) ?? 0),
+    active: student.status !== 'INACTIVE',
+    consentGiven: false,
+  }
+}
+
+function toRequest({ gender, grade, mobile, parents, primaryParent, ...values }) {
+  return {
+    fullName: values.fullName,
+    dateOfBirth: values.dateOfBirth,
+    school: values.school,
+    address: values.address,
+    gender: gender === NOT_GIVEN ? null : gender,
+    grade: Number(grade),
+    mobile: mobile.trim() || null,
+    parents: parents.map((parent, index) => ({
+      id: parent.id ?? null,
+      fullName: parent.fullName,
+      mobile: parent.mobile,
+      relationship: parent.relationship,
+      primary: index === primaryParent,
+    })),
+  }
+}
+
+export default function StudentDialog({ student, onClose }) {
+  const { t } = useTranslation()
+  const { mutateAsync: save } = useSaveStudent()
+  /** The name and birthday that were already registered, until the user changes them or saves anyway (STU-8). */
+  const [duplicate, setDuplicate] = useState(null)
+  const isNew = !student.id
+  const identity = (values) => `${values.fullName.trim().toLowerCase()}|${values.dateOfBirth}`
+
+  const submit = async (values, helpers) => {
+    helpers.setStatus(null)
+    if (!values.parents.length && !isAdult(values.dateOfBirth)) {
+      helpers.setStatus(t('errors.PARENT_REQUIRED'))
+      return
+    }
+    try {
+      const saved = await save(
+        isNew
+          ? { ...toRequest(values), consentGiven: values.consentGiven, allowDuplicate: duplicate === identity(values) }
+          : { ...toRequest(values), id: student.id, version: student.version, status: values.active ? 'ACTIVE' : 'INACTIVE' },
+      )
+      toast.success(isNew ? t('students.added', { studentNo: saved.studentNo }) : t('common.saved'))
+      onClose()
+    } catch (error) {
+      setDuplicate(error.code === 'POSSIBLE_DUPLICATE' ? identity(values) : null)
+      showFormError(error, helpers, t)
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-2xl" onInteractOutside={(event) => event.preventDefault()}>
+        <DialogHeader>
+          <DialogTitle>{t(isNew ? 'students.add' : 'students.edit')}</DialogTitle>
+          <DialogDescription>{isNew ? t('students.addText') : student.studentNo}</DialogDescription>
+        </DialogHeader>
+        <Formik initialValues={initialValues(student)} validationSchema={isNew ? studentSchema : studentUpdateSchema} onSubmit={submit}>
+          {({ values, isSubmitting, status, setFieldValue }) => (
+            <Form noValidate className="space-y-6">
+              <section className="grid gap-4 sm:grid-cols-2">
+                <FormField name="fullName" label={t('fields.fullName')} className="sm:col-span-2" />
+                <FormField name="dateOfBirth" label={t('fields.dateOfBirth')} type="date" max={today()} />
+                <FormField
+                  name="gender"
+                  label={t('students.genderOptional')}
+                  as="select"
+                  options={[NOT_GIVEN, 'FEMALE', 'MALE'].map((value) => ({ value, label: t(`students.genders.${value}`) }))}
+                />
+                <FormField name="school" label={t('fields.school')} />
+                <FormField
+                  name="grade"
+                  label={t('fields.grade')}
+                  as="select"
+                  options={GRADES.map((grade) => ({ value: grade, label: t('students.gradeNumber', { grade }) }))}
+                />
+                <FormField name="address" label={t('fields.address')} className="sm:col-span-2" />
+                <FormField name="mobile" label={t('students.mobileOptional')} type="tel" placeholder="077 123 4567" />
+              </section>
+
+              <FieldArray name="parents">
+                {({ push, remove }) => (
+                  <section className="space-y-3">
+                    <div>
+                      <h3 className="font-semibold">{t('students.parents')}</h3>
+                      <p className="text-sm text-muted-foreground">{t('students.parentsText')}</p>
+                    </div>
+                    {values.parents.map((parent, index) => (
+                      <ParentFields
+                        key={parent.key}
+                        index={index}
+                        onRemove={() => {
+                          remove(index)
+                          if (index === values.primaryParent) setFieldValue('primaryParent', 0)
+                          else if (index < values.primaryParent) setFieldValue('primaryParent', values.primaryParent - 1)
+                        }}
+                      />
+                    ))}
+                    {values.parents.length < MAX_PARENTS && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => push(newParent())}>
+                        <Plus aria-hidden />
+                        {t('students.addParent')}
+                      </Button>
+                    )}
+                  </section>
+                )}
+              </FieldArray>
+
+              {isNew ? (
+                <FormField name="consentGiven" label={t('students.consent')} hint={t('students.consentHint')} as="switch" />
+              ) : (
+                <FormField name="active" label={t('students.active')} hint={t('students.activeHint')} as="switch" />
+              )}
+              <FormError message={status} />
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={onClose}>
+                  {t('common.cancel')}
+                </Button>
+                <SubmitButton busy={isSubmitting}>
+                  {t(!isNew ? 'common.save' : duplicate === identity(values) ? 'students.addAnyway' : 'students.add')}
+                </SubmitButton>
+              </DialogFooter>
+            </Form>
+          )}
+        </Formik>
+      </DialogContent>
+    </Dialog>
+  )
+}

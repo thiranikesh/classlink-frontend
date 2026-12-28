@@ -11,6 +11,7 @@ import Welcome from '@/pages/shared/Welcome'
 import ProtectedRoute from './ProtectedRoute'
 
 // Loaded when first opened, so people do not download pages for other roles.
+const Students = lazy(() => import('@/pages/office/Students'))
 const Settings = lazy(() => import('@/pages/owner/Settings'))
 const Staff = lazy(() => import('@/pages/owner/Staff'))
 const Institutes = lazy(() => import('@/pages/platform/Institutes'))
@@ -33,12 +34,14 @@ export default function AppRoutes() {
       </Route>
       <Route path="owner" element={<ProtectedRoute role="OWNER" />}>
         <Route index element={<Welcome />} />
+        <Route path="students" element={<Students />} />
         <Route path="staff" element={<Staff />} />
         <Route path="audit-log" element={<AuditLog />} />
         <Route path="settings" element={<Settings />} />
       </Route>
       <Route path="office" element={<ProtectedRoute role="OFFICE" />}>
         <Route index element={<Welcome />} />
+        <Route path="students" element={<Students />} />
         <Route path="audit-log" element={<AuditLog />} />
       </Route>
       <Route path="teacher" element={<ProtectedRoute role="TEACHER" />}>

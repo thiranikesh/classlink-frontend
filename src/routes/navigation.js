@@ -1,4 +1,4 @@
-import { Building2, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
+import { Building2, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
 
 export const HOME = {
   PLATFORM_ADMIN: '/platform/institutes',
@@ -15,11 +15,16 @@ export const NAVIGATION = {
   PLATFORM_ADMIN: [{ to: '/platform/institutes', label: 'nav.institutes', icon: Building2 }],
   OWNER: [
     home('/owner'),
+    { to: '/owner/students', label: 'nav.students', icon: GraduationCap },
     { to: '/owner/staff', label: 'nav.staff', icon: UsersRound },
     { to: '/owner/audit-log', label: 'nav.auditLog', icon: History },
     { to: '/owner/settings', label: 'nav.settings', icon: Settings },
   ],
-  OFFICE: [home('/office'), { to: '/office/audit-log', label: 'nav.auditLog', icon: History }],
+  OFFICE: [
+    home('/office'),
+    { to: '/office/students', label: 'nav.students', icon: GraduationCap },
+    { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
+  ],
   TEACHER: [home('/teacher')],
   STUDENT: [home('/student')],
   PARENT: [home('/parent')],
