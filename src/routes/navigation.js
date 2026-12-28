@@ -1,4 +1,4 @@
-import { Building2, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, DoorOpen, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -17,6 +17,8 @@ export const NAVIGATION = {
   OWNER: [
     home('/owner'),
     { to: '/owner/students', label: 'nav.students', icon: GraduationCap },
+    { to: '/owner/classes', label: 'nav.classes', icon: BookOpen },
+    { to: '/owner/halls', label: 'nav.halls', icon: DoorOpen },
     { to: '/owner/staff', label: 'nav.staff', icon: UsersRound },
     { to: '/owner/audit-log', label: 'nav.auditLog', icon: History },
     { to: '/owner/settings', label: 'nav.settings', icon: Settings },
@@ -24,6 +26,8 @@ export const NAVIGATION = {
   OFFICE: [
     home('/office'),
     { to: '/office/students', label: 'nav.students', icon: GraduationCap },
+    { to: '/office/classes', label: 'nav.classes', icon: BookOpen },
+    { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
   TEACHER: [home('/teacher')],
