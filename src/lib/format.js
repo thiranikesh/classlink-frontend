@@ -17,6 +17,14 @@ export function formatDate(value) {
   return value ? date.format(new Date(value)) : ''
 }
 
+/** Shows 16:00:00 as 4:00 pm. Class times are local times, so they are never moved to another time zone. */
+export function formatTime(value) {
+  const match = /^(\d{2}):(\d{2})/.exec(value ?? '')
+  if (!match) return ''
+  const hour = Number(match[1])
+  return `${hour % 12 || 12}:${match[2]} ${hour < 12 ? 'am' : 'pm'}`
+}
+
 /** Shows +94771234567 as 077 123 4567 */
 export function formatPhone(value) {
   const match = /^\+94(\d{2})(\d{3})(\d{4})$/.exec(value ?? '')
