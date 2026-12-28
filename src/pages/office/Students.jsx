@@ -8,6 +8,7 @@ import PageHeader from '@/components/common/PageHeader'
 import SearchInput from '@/components/common/SearchInput'
 import StatusBadge from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
+import { useOpenClasses } from '@/hooks/useClasses'
 import { useDebounced } from '@/hooks/useDebounced'
 import { useStudents } from '@/hooks/useStudents'
 import { formatPhone } from '@/lib/format'
@@ -22,7 +23,8 @@ function NoPassword({ person }) {
 
 export default function Students() {
   const { t } = useTranslation()
-  const [filters, setFilters] = useState({ search: '', grade: null, status: null })
+  const [filters, setFilters] = useState({ search: '', grade: null, classId: null, status: null })
+  const { data: classes } = useOpenClasses()
   const [page, setPage] = useState(0)
   const [editing, setEditing] = useState(null)
   const search = useDebounced(filters.search)
@@ -30,6 +32,7 @@ export default function Students() {
     page,
     search: search || undefined,
     grade: filters.grade ?? undefined,
+    classId: filters.classId ?? undefined,
     status: filters.status ?? undefined,
   })
   const change = (name) => (value) => {
@@ -93,7 +96,7 @@ export default function Students() {
       {t('students.add')}
     </Button>
   )
-  const filtered = Boolean(filters.search || filters.grade || filters.status)
+  const filtered = Boolean(filters.search || filters.grade || filters.classId || filters.status)
   return (
     <>
       <PageHeader title={t('nav.students')} description={t('students.text')}>
@@ -107,6 +110,13 @@ export default function Students() {
           value={filters.grade}
           onChange={change('grade')}
           options={GRADES.map((grade) => ({ value: grade, label: t('students.gradeNumber', { grade }) }))}
+        />
+        <FilterSelect
+          label={t('fields.class')}
+          allLabel={t('students.allClasses')}
+          value={filters.classId}
+          onChange={change('classId')}
+          options={(classes?.items ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
         />
         <FilterSelect
           label={t('fields.status')}

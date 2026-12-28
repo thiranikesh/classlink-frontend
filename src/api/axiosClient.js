@@ -58,7 +58,7 @@ client.interceptors.response.use(undefined, async (error) => {
   throw toApiError(error)
 })
 
-/** Gives every failure the same shape: status, code and fields. */
+/** Gives every failure the same shape: status, code, fields and details. */
 function toApiError(error) {
   if (error.isApiError) return error
   const apiError = new Error(error.message)
@@ -66,6 +66,7 @@ function toApiError(error) {
   apiError.status = error.response?.status
   apiError.code = error.response?.data?.code ?? (error.response ? 'UNEXPECTED_ERROR' : 'NO_CONNECTION')
   apiError.fields = error.response?.data?.fields
+  apiError.details = error.response?.data?.details
   return apiError
 }
 

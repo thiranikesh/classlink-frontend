@@ -1,12 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
+import * as classApi from '@/api/classApi'
 import * as studentApi from '@/api/studentApi'
 import '@/lib/i18n'
 import Students from '@/pages/office/Students'
 import { isAdult } from '@/validation/studentSchemas'
 
+vi.mock('@/api/classApi')
 vi.mock('@/api/studentApi')
 
 const NIMAL = {
@@ -15,9 +17,13 @@ const NIMAL = {
   parents: [{ id: 9, fullName: 'Kamala Perera', mobile: '+94771234567', relationship: 'MOTHER', primary: true, passwordSet: false }],
 }
 
+const openClass = (id, name, monthlyFee, enrolled) => ({ id, name, monthlyFee, enrolled, grade: 10, capacity: 30, teacherName: 'Sunil Silva', status: 'ACTIVE', slots: [] })
+const CLASSES = [openClass(1, 'Maths 10', 2000, 5), openClass(2, 'Science 10', 1500.5, 5), openClass(3, 'English 10', 1000, 30)]
+
 beforeEach(() => {
   vi.resetAllMocks()
   studentApi.findStudents.mockResolvedValue({ items: [NIMAL], page: 0, totalPages: 1 })
+  classApi.findClasses.mockResolvedValue({ items: CLASSES, page: 0, totalPages: 1 })
   studentApi.findParent.mockResolvedValue({ id: 9, fullName: 'Kamala Perera', mobile: '+94771234567' })
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -64,6 +70,40 @@ test('a new login has a language, but a registered parent keeps their own', asyn
   await userEvent.type(dialog.getByLabelText('Mobile number'), '0771234567')
   await dialog.findByRole('button', { name: 'Link this parent' })
   expect(dialog.getAllByLabelText('Language for login and SMS')).toHaveLength(1)
+})
+
+test('classes are chosen during registration, with their total fee', async () => {
+  const refusal = (code, details) => Object.assign(new Error(code), { isApiError: true, status: 409, code, details })
+  studentApi.createStudent
+    .mockRejectedValueOnce(refusal('POSSIBLE_DUPLICATE'))
+    .mockRejectedValueOnce(refusal('TIMETABLE_OVERLAP', { className: 'Maths 10', hall: 'A', day: 1, start: '08:00', end: '10:00' }))
+    .mockResolvedValue(NIMAL)
+  await userEvent.click(await screen.findByRole('button', { name: 'Add student' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText('Choose a grade to see its classes.')).toBeInTheDocument()
+  const fill = (label, value, index = 0) => fireEvent.change(dialog.getAllByLabelText(label)[index], { target: { value } })
+  fill('Full name', 'Amara Dias')
+  fill('Date of birth', '2011-03-04')
+  fill('School', 'Visakha')
+  fill('Address', 'Kandy')
+  fill('Mobile number', '0712345678')
+  fill('Full name', 'Ruwan Dias', 1)
+  fireEvent.change(document.querySelector('select[name="grade"]'), { target: { value: '10' } })
+  await userEvent.click(await dialog.findByRole('checkbox', { name: /Maths 10/ }))
+  await userEvent.click(dialog.getByRole('checkbox', { name: /Science 10/ }))
+  expect(dialog.getByRole('checkbox', { name: /English 10/ })).toBeDisabled()
+  expect(dialog.getByText('Rs. 3,500.50')).toBeInTheDocument()
+  await userEvent.click(dialog.getByRole('switch', { name: 'Consent received' }))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Add student' }))
+  await dialog.findByText(/already registered\. Check the list/)
+  await userEvent.click(dialog.getByRole('button', { name: 'Add anyway' }))
+  await dialog.findByText(/This overlaps Maths 10 on Monday, 8:00 am to 10:00 am/)
+  await userEvent.click(dialog.getByRole('button', { name: 'Add anyway' }))
+  await waitFor(() => expect(studentApi.createStudent).toHaveBeenCalledTimes(3))
+  expect(studentApi.createStudent.mock.calls.map(([values]) => [values.classIds, values.allowDuplicate, values.allowOverlap])).toEqual([
+    [[1, 2], false, false], [[1, 2], true, false], [[1, 2], true, true],
+  ])
 })
 
 test('students are adults from their 18th birthday', () => {

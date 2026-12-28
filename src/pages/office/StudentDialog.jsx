@@ -12,7 +12,8 @@ import { useSaveStudent } from '@/hooks/useStudents'
 import { showFormError } from '@/lib/errors'
 import { formatPhone } from '@/lib/format'
 import { isAdult, studentSchema, studentUpdateSchema, today } from '@/validation/studentSchemas'
-import { GRADES } from './grades'
+import ClassPicker from './ClassPicker'
+import { classesOfGrade, GRADES } from './grades'
 import { LOGIN_LANGUAGES } from './loginLanguages'
 import ParentFields from './ParentFields'
 
@@ -34,6 +35,7 @@ function initialValues(student, language) {
     mobile: formatPhone(student.mobile),
     parents: parents ?? [newParent(language)],
     language,
+    classes: [],
     primaryParent: Math.max(0, parents?.findIndex((parent) => parent.primary) ?? 0),
     active: student.status !== 'INACTIVE',
     consentGiven: false,
@@ -66,8 +68,12 @@ export default function StudentDialog({ student, onClose }) {
   const { mutateAsync: save } = useSaveStudent()
   /** The name and birthday that were already registered, until the user changes them or saves anyway (STU-8). */
   const [duplicate, setDuplicate] = useState(null)
+  /** The classes that overlap each other, until the user changes them or saves anyway (CLS-5). */
+  const [overlap, setOverlap] = useState(null)
   const isNew = !student.id
   const identity = (values) => `${values.fullName.trim().toLowerCase()}|${values.dateOfBirth}`
+  const classIds = (values) => classesOfGrade(values).map(({ id }) => id)
+  const mustConfirm = (values) => duplicate === identity(values) || (overlap !== null && overlap === classIds(values).join())
 
   const submit = async (values, helpers) => {
     helpers.setStatus(null)
@@ -78,13 +84,22 @@ export default function StudentDialog({ student, onClose }) {
     try {
       const saved = await save(
         isNew
-          ? { ...toRequest(values), language: values.language, consentGiven: values.consentGiven, allowDuplicate: duplicate === identity(values) }
+          ? {
+              ...toRequest(values),
+              language: values.language,
+              consentGiven: values.consentGiven,
+              allowDuplicate: duplicate === identity(values),
+              classIds: classIds(values),
+              allowOverlap: overlap === classIds(values).join(),
+            }
           : { ...toRequest(values), id: student.id, version: student.version, status: values.active ? 'ACTIVE' : 'INACTIVE' },
       )
       toast.success(isNew ? t('students.added', { studentNo: saved.studentNo }) : t('common.saved'))
       onClose()
     } catch (error) {
-      setDuplicate(error.code === 'POSSIBLE_DUPLICATE' ? identity(values) : null)
+      // Each answer is kept, so confirming one does not ask for the other again.
+      if (error.code === 'POSSIBLE_DUPLICATE') setDuplicate(identity(values))
+      if (error.code === 'TIMETABLE_OVERLAP') setOverlap(classIds(values).join())
       showFormError(error, helpers, t)
     }
   }
@@ -148,6 +163,8 @@ export default function StudentDialog({ student, onClose }) {
                 )}
               </FieldArray>
 
+              {isNew && <ClassPicker />}
+
               {isNew ? (
                 <FormField name="consentGiven" label={t('students.consent')} hint={t('students.consentHint')} as="switch" />
               ) : (
@@ -159,7 +176,7 @@ export default function StudentDialog({ student, onClose }) {
                   {t('common.cancel')}
                 </Button>
                 <SubmitButton busy={isSubmitting}>
-                  {t(!isNew ? 'common.save' : duplicate === identity(values) ? 'students.addAnyway' : 'students.add')}
+                  {t(!isNew ? 'common.save' : mustConfirm(values) ? 'students.addAnyway' : 'students.add')}
                 </SubmitButton>
               </DialogFooter>
             </Form>

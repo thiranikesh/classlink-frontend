@@ -19,6 +19,8 @@ export function useSaveStudent() {
         queryClient.invalidateQueries({ queryKey: ['students'] }),
         queryClient.invalidateQueries({ queryKey: ['parent'] }),
       ]),
+    // Also after a failure: a class may have filled up while the form was open.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['classes'] }),
   })
 }
 
