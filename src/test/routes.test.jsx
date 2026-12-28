@@ -6,6 +6,8 @@ import { AuthContext } from '@/context/AuthContext'
 import '@/lib/i18n'
 import AppRoutes from '@/routes/AppRoutes'
 
+vi.mock('@/api/sessionApi', () => ({ getChildren: () => Promise.resolve([]), getWeek: () => Promise.resolve([]) }))
+
 function open(path, auth) {
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -23,9 +25,9 @@ test('protected pages need a login', () => {
   expect(screen.getByRole('heading', { name: /run your tuition institute/i })).toBeInTheDocument()
 })
 
-test('a user with another role is sent to their own page', () => {
+test('a user with another role is sent to their own page', async () => {
   open('/owner/settings', { user: { role: 'PARENT', fullName: 'Kamala', instituteCode: 'abc', instituteName: 'ABC' } })
-  expect(screen.getByRole('heading', { name: 'Welcome, Kamala' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Welcome, Kamala' })).toBeInTheDocument()
   expect(screen.queryByText('Settings')).not.toBeInTheDocument()
 })
 
