@@ -6,21 +6,22 @@ import FormField from '@/components/common/FormField'
 import SubmitButton from '@/components/common/SubmitButton'
 import AuthCard from '@/components/layout/AuthCard'
 import { useAuth } from '@/hooks/useAuth'
+import { ADDRESS_INSTITUTE } from '@/lib/address'
 import { showFormError } from '@/lib/errors'
-import { HOME } from '@/routes/navigation'
+import { HOME, setPasswordPath } from '@/routes/navigation'
 import { loginSchema } from '@/validation/accountSchemas'
 
 /** Used by institutes, where the address has a code, and by platform admins, where it has none. */
 export default function Login() {
   const { t } = useTranslation()
-  const { code } = useParams()
+  const { code = ADDRESS_INSTITUTE } = useParams()
   const { user, login } = useAuth()
   const navigate = useNavigate()
   if (user) return <Navigate to={HOME[user.role]} replace />
 
   const submit = async (values, helpers) => {
     try {
-      const loggedIn = await login({ ...values, instituteCode: code })
+      const loggedIn = await login({ ...values, instituteCode: code ?? undefined })
       navigate(HOME[loggedIn.role], { replace: true })
     } catch (error) {
       showFormError(error, helpers, t)
@@ -32,7 +33,7 @@ export default function Login() {
       description={code ? t('auth.loginText', { code }) : t('auth.platformLoginText')}
       footer={
         code && (
-          <Link to={`/i/${code}/set-password`} className="font-medium text-primary hover:underline">
+          <Link to={setPasswordPath(code)} className="font-medium text-primary hover:underline">
             {t('auth.setPasswordLink')}
           </Link>
         )

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as authApi from '@/api/authApi'
 import { refreshSession, setSessionEndHandler } from '@/api/axiosClient'
 import { tokenStore } from '@/api/tokenStore'
+import { ADDRESS_INSTITUTE } from '@/lib/address'
 import i18n from '@/lib/i18n'
 import { rememberLogin } from '@/routes/navigation'
 import { AuthContext } from './AuthContext'
@@ -36,7 +37,11 @@ export default function AuthProvider({ children }) {
     setSessionEndHandler(end)
     if (localStorage.getItem(HINT) !== 'yes') return
     refreshSession()
-      .then(start)
+      .then((data) => {
+        // Possible only when addresses share one login cookie. Never show one institute on another's address.
+        if (ADDRESS_INSTITUTE && data.user.instituteCode !== ADDRESS_INSTITUTE) end()
+        else start(data)
+      })
       .catch((error) => {
         if (error.status === 401) end()
       })

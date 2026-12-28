@@ -1,4 +1,5 @@
 import { Building2, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
+import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
   PLATFORM_ADMIN: '/platform/institutes',
@@ -30,9 +31,14 @@ export const NAVIGATION = {
   PARENT: [home('/parent')],
 }
 
-/** Where to log in again. Each institute has its own login address. */
+/** Where to log in again. On an institute's own address the path needs no code. */
 export function loginPath(instituteCode) {
-  return instituteCode ? `/i/${instituteCode}/login` : '/platform/login'
+  if (!instituteCode) return '/platform/login'
+  return instituteCode === ADDRESS_INSTITUTE ? '/login' : `/i/${instituteCode}/login`
+}
+
+export function setPasswordPath(instituteCode) {
+  return instituteCode === ADDRESS_INSTITUTE ? '/set-password' : `/i/${instituteCode}/set-password`
 }
 
 const LAST_LOGIN = 'classlink.lastLogin'

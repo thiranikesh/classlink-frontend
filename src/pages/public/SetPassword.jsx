@@ -9,6 +9,7 @@ import FormField from '@/components/common/FormField'
 import SubmitButton from '@/components/common/SubmitButton'
 import AuthCard from '@/components/layout/AuthCard'
 import { Button } from '@/components/ui/button'
+import { ADDRESS_INSTITUTE } from '@/lib/address'
 import { showFormError } from '@/lib/errors'
 import { loginPath } from '@/routes/navigation'
 import { passwordCodeSchema, setPasswordSchema } from '@/validation/accountSchemas'
@@ -16,7 +17,7 @@ import { passwordCodeSchema, setPasswordSchema } from '@/validation/accountSchem
 /** Sets a first password, or replaces a forgotten one, with a code sent by SMS. */
 export default function SetPassword() {
   const { t } = useTranslation()
-  const { code: instituteCode } = useParams()
+  const { code: instituteCode = ADDRESS_INSTITUTE } = useParams()
   const navigate = useNavigate()
   const [username, setUsername] = useState(null)
 

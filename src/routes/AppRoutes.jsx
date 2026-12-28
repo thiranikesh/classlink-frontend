@@ -1,13 +1,15 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import PublicLayout from '@/components/layout/PublicLayout'
 import { useAuth } from '@/hooks/useAuth'
+import { ADDRESS_INSTITUTE, HAS_INSTITUTE_ADDRESSES } from '@/lib/address'
 import Home from '@/pages/public/Home'
 import InstituteApplication from '@/pages/public/InstituteApplication'
 import Login from '@/pages/public/Login'
 import NotFound from '@/pages/public/NotFound'
 import SetPassword from '@/pages/public/SetPassword'
 import Welcome from '@/pages/shared/Welcome'
+import InstituteRedirect from './InstituteRedirect'
 import ProtectedRoute from './ProtectedRoute'
 
 // Loaded when first opened, so people do not download pages for other roles.
@@ -22,16 +24,28 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout onLanguageChange={changeLanguage} />}>
-        <Route index element={<Home />} />
-        <Route path="apply" element={<InstituteApplication />} />
-        <Route path="platform/login" element={<Login />} />
-        <Route path="i/:code/login" element={<Login />} />
-        <Route path="i/:code/set-password" element={<SetPassword />} />
+        {ADDRESS_INSTITUTE ? (
+          <>
+            <Route index element={<Navigate to="/login" replace />} />
+            <Route path="login" element={<Login />} />
+            <Route path="set-password" element={<SetPassword />} />
+          </>
+        ) : (
+          <>
+            <Route index element={<Home />} />
+            <Route path="apply" element={<InstituteApplication />} />
+            <Route path="platform/login" element={<Login />} />
+          </>
+        )}
+        <Route path="i/:code/login" element={HAS_INSTITUTE_ADDRESSES ? <InstituteRedirect path="/login" /> : <Login />} />
+        <Route path="i/:code/set-password" element={HAS_INSTITUTE_ADDRESSES ? <InstituteRedirect path="/set-password" /> : <SetPassword />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-      <Route path="platform" element={<ProtectedRoute role="PLATFORM_ADMIN" />}>
-        <Route path="institutes" element={<Institutes />} />
-      </Route>
+      {!ADDRESS_INSTITUTE && (
+        <Route path="platform" element={<ProtectedRoute role="PLATFORM_ADMIN" />}>
+          <Route path="institutes" element={<Institutes />} />
+        </Route>
+      )}
       <Route path="owner" element={<ProtectedRoute role="OWNER" />}>
         <Route index element={<Welcome />} />
         <Route path="students" element={<Students />} />

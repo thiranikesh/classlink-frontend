@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { instituteCodeFrom, instituteUrl } from '@/lib/address'
 import { formatMoney, formatPhone } from '@/lib/format'
 import en from '@/locales/en/translation.json'
 import si from '@/locales/si/translation.json'
@@ -23,4 +24,12 @@ test('both languages have the same texts and placeholders', () => {
       ? [[path, (node.match(/{{\w+}}/g) ?? []).sort().join()]]
       : Object.entries(node).flatMap(([key, value]) => flatten(value, `${path}.${key}`))
   expect(flatten(si)).toEqual(flatten(en))
+})
+
+test('institutes are recognised by their address', () => {
+  expect(instituteCodeFrom('sipwin.example.lk', 'example.lk')).toBe('sipwin')
+  for (const host of ['example.lk', 'www.example.lk', 'sipwin.example.lk.evil.com', 'a.sipwin.example.lk', 'sipwinexample.lk']) {
+    expect(instituteCodeFrom(host, 'example.lk')).toBeNull()
+  }
+  expect(instituteUrl('sipwin', '/login')).toMatch(/^http:\/\/sipwin\.localhost(:\d+)?\/login$/)
 })

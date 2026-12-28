@@ -1,9 +1,10 @@
 import axios from 'axios'
+import { apiBaseUrl } from '@/lib/address'
 import i18n from '@/lib/i18n'
 import { tokenStore } from './tokenStore'
 
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api/v1',
+  baseURL: apiBaseUrl(),
   timeout: 20_000,
   // Only the refresh cookie needs this, and the browser sends that cookie to /auth alone.
   withCredentials: true,
