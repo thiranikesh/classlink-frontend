@@ -11,8 +11,8 @@ vi.mock('@/api/studentApi')
 
 const NIMAL = {
   id: 5, version: 2, studentNo: 'ABC-00001', fullName: 'Nimal Perera', dateOfBirth: '2012-05-14', gender: null, school: 'Royal College',
-  grade: 10, address: 'Colombo', mobile: null, status: 'ACTIVE',
-  parents: [{ id: 9, fullName: 'Kamala Perera', mobile: '+94771234567', relationship: 'MOTHER', primary: true }],
+  grade: 10, address: 'Colombo', mobile: null, status: 'ACTIVE', passwordSet: true,
+  parents: [{ id: 9, fullName: 'Kamala Perera', mobile: '+94771234567', relationship: 'MOTHER', primary: true, passwordSet: false }],
 }
 
 beforeEach(() => {
@@ -50,6 +50,20 @@ test('the form is checked, and a known mobile offers the registered parent', asy
   await userEvent.click(await dialog.findByRole('button', { name: 'Link this parent' }))
   expect(await dialog.findByText('Kamala Perera is already registered and will be linked.')).toBeInTheDocument()
   expect(dialog.getAllByLabelText('Full name')[1]).toHaveValue('Kamala Perera')
+})
+
+test('the list shows who has not set a password', async () => {
+  const row = within((await screen.findByText('Nimal Perera')).closest('tr'))
+  expect(row.getAllByText('Password not set')).toHaveLength(1)
+})
+
+test('a new login has a language, but a registered parent keeps their own', async () => {
+  await userEvent.click(await screen.findByRole('button', { name: 'Add student' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getAllByLabelText('Language for login and SMS')).toHaveLength(2)
+  await userEvent.type(dialog.getByLabelText('Mobile number'), '0771234567')
+  await dialog.findByRole('button', { name: 'Link this parent' })
+  expect(dialog.getAllByLabelText('Language for login and SMS')).toHaveLength(1)
 })
 
 test('students are adults from their 18th birthday', () => {
