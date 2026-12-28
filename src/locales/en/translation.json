@@ -241,12 +241,14 @@
     "emptyText": "Add your first student to begin.",
     "add": "Add student",
     "addAnyway": "Add anyway",
-    "addText": "The student ID is given automatically when you save.",
+    "addText": "The student ID is given automatically when you save. Login details are sent by SMS.",
     "added": "Student added. The ID is {{studentNo}}.",
     "edit": "Edit student",
     "editStudent": "Edit {{name}}",
     "genderOptional": "Gender (optional)",
     "mobileOptional": "Student's mobile (optional)",
+    "mobileHint": "Without one, login codes go to the main contact.",
+    "loginLanguage": "Language for login and SMS",
     "genders": {
       "NOT_GIVEN": "Not given",
       "FEMALE": "Female",
@@ -269,7 +271,7 @@
     "consent": "Consent received",
     "consentHint": "The main contact, or an adult student, agrees that the institute may keep these details and use them for SMS and AI features.",
     "active": "Studying here",
-    "activeHint": "Turn off when the student leaves. Their records are kept."
+    "activeHint": "Turn off when the student leaves. Their records are kept, but they can no longer log in."
   },
   "settings": {
     "text": "These apply to your whole institute.",

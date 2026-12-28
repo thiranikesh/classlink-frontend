@@ -14,6 +14,12 @@ import { formatPhone } from '@/lib/format'
 import { GRADES } from './grades'
 import StudentDialog from './StudentDialog'
 
+/** Tells the office who still has to set a password before logging in. */
+function NoPassword({ person }) {
+  const { t } = useTranslation()
+  return person.passwordSet ? null : <p className="mt-1 text-xs text-muted-foreground">{t('status.NOT_JOINED')}</p>
+}
+
 export default function Students() {
   const { t } = useTranslation()
   const [filters, setFilters] = useState({ search: '', grade: null, status: null })
@@ -53,13 +59,23 @@ export default function Students() {
           <>
             <p>{parent.fullName}</p>
             <p className="text-xs text-muted-foreground tabular-nums">{formatPhone(parent.mobile)}</p>
+            {student.status === 'ACTIVE' && <NoPassword person={parent} />}
           </>
         ) : (
           formatPhone(student.mobile) || '–'
         )
       },
     },
-    { key: 'status', header: t('fields.status'), cell: (student) => <StatusBadge status={student.status} /> },
+    {
+      key: 'status',
+      header: t('fields.status'),
+      cell: (student) => (
+        <>
+          <StatusBadge status={student.status} />
+          {student.status === 'ACTIVE' && <NoPassword person={student} />}
+        </>
+      ),
+    },
     {
       key: 'edit',
       header: <span className="sr-only">{t('common.edit')}</span>,

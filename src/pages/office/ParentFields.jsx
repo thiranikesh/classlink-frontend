@@ -5,6 +5,7 @@ import FormField from '@/components/common/FormField'
 import { Button } from '@/components/ui/button'
 import { useDebounced } from '@/hooks/useDebounced'
 import { useParentByMobile } from '@/hooks/useStudents'
+import { LOGIN_LANGUAGES } from './loginLanguages'
 
 const RELATIONSHIPS = ['MOTHER', 'FATHER', 'GUARDIAN']
 
@@ -15,6 +16,8 @@ export default function ParentFields({ index, onRemove }) {
   const parent = values.parents[index]
   const { data: found } = useParentByMobile(useDebounced(parent.mobile), !parent.id)
   const name = `parents.${index}`
+  /** Registered parents already have a login, and chose its language themselves. */
+  const isNewLogin = !parent.id && !found
   const sameName = found && found.fullName.toLowerCase() === parent.fullName.trim().toLowerCase()
 
   return (
@@ -42,7 +45,8 @@ export default function ParentFields({ index, onRemove }) {
         as="select"
         options={RELATIONSHIPS.map((value) => ({ value, label: t(`students.relationships.${value}`) }))}
       />
-      <FormField name={`${name}.fullName`} label={t('fields.fullName')} className="sm:col-span-2" />
+      <FormField name={`${name}.fullName`} label={t('fields.fullName')} className={isNewLogin ? undefined : 'sm:col-span-2'} />
+      {isNewLogin && <FormField name={`${name}.language`} label={t('students.loginLanguage')} as="select" options={LOGIN_LANGUAGES} />}
       {found && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-accent px-3 py-2 text-sm sm:col-span-2">
           <UserCheck className="size-4 text-primary" aria-hidden />

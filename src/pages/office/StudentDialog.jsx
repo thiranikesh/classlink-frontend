@@ -13,15 +13,16 @@ import { showFormError } from '@/lib/errors'
 import { formatPhone } from '@/lib/format'
 import { isAdult, studentSchema, studentUpdateSchema, today } from '@/validation/studentSchemas'
 import { GRADES } from './grades'
+import { LOGIN_LANGUAGES } from './loginLanguages'
 import ParentFields from './ParentFields'
 
 const MAX_PARENTS = 4
 const NOT_GIVEN = 'NOT_GIVEN'
 
 let lastKey = 0
-const newParent = () => ({ key: `new-${++lastKey}`, fullName: '', mobile: '', relationship: 'MOTHER' })
+const newParent = (language) => ({ key: `new-${++lastKey}`, fullName: '', mobile: '', relationship: 'MOTHER', language })
 
-function initialValues(student) {
+function initialValues(student, language) {
   const parents = student.parents?.map((parent) => ({ ...parent, key: parent.id, mobile: formatPhone(parent.mobile) }))
   return {
     fullName: student.fullName ?? '',
@@ -31,7 +32,8 @@ function initialValues(student) {
     grade: student.grade ? String(student.grade) : '',
     address: student.address ?? '',
     mobile: formatPhone(student.mobile),
-    parents: parents ?? [newParent()],
+    parents: parents ?? [newParent(language)],
+    language,
     primaryParent: Math.max(0, parents?.findIndex((parent) => parent.primary) ?? 0),
     active: student.status !== 'INACTIVE',
     consentGiven: false,
@@ -53,12 +55,14 @@ function toRequest({ gender, grade, mobile, parents, primaryParent, ...values })
       mobile: parent.mobile,
       relationship: parent.relationship,
       primary: index === primaryParent,
+      language: parent.language ?? null,
     })),
   }
 }
 
 export default function StudentDialog({ student, onClose }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.language.toUpperCase()
   const { mutateAsync: save } = useSaveStudent()
   /** The name and birthday that were already registered, until the user changes them or saves anyway (STU-8). */
   const [duplicate, setDuplicate] = useState(null)
@@ -74,7 +78,7 @@ export default function StudentDialog({ student, onClose }) {
     try {
       const saved = await save(
         isNew
-          ? { ...toRequest(values), consentGiven: values.consentGiven, allowDuplicate: duplicate === identity(values) }
+          ? { ...toRequest(values), language: values.language, consentGiven: values.consentGiven, allowDuplicate: duplicate === identity(values) }
           : { ...toRequest(values), id: student.id, version: student.version, status: values.active ? 'ACTIVE' : 'INACTIVE' },
       )
       toast.success(isNew ? t('students.added', { studentNo: saved.studentNo }) : t('common.saved'))
@@ -92,7 +96,7 @@ export default function StudentDialog({ student, onClose }) {
           <DialogTitle>{t(isNew ? 'students.add' : 'students.edit')}</DialogTitle>
           <DialogDescription>{isNew ? t('students.addText') : student.studentNo}</DialogDescription>
         </DialogHeader>
-        <Formik initialValues={initialValues(student)} validationSchema={isNew ? studentSchema : studentUpdateSchema} onSubmit={submit}>
+        <Formik initialValues={initialValues(student, language)} validationSchema={isNew ? studentSchema : studentUpdateSchema} onSubmit={submit}>
           {({ values, isSubmitting, status, setFieldValue }) => (
             <Form noValidate className="space-y-6">
               <section className="grid gap-4 sm:grid-cols-2">
@@ -112,7 +116,8 @@ export default function StudentDialog({ student, onClose }) {
                   options={GRADES.map((grade) => ({ value: grade, label: t('students.gradeNumber', { grade }) }))}
                 />
                 <FormField name="address" label={t('fields.address')} className="sm:col-span-2" />
-                <FormField name="mobile" label={t('students.mobileOptional')} type="tel" placeholder="077 123 4567" />
+                <FormField name="mobile" label={t('students.mobileOptional')} type="tel" placeholder="077 123 4567" hint={t('students.mobileHint')} />
+                {isNew && <FormField name="language" label={t('students.loginLanguage')} as="select" options={LOGIN_LANGUAGES} />}
               </section>
 
               <FieldArray name="parents">
@@ -134,7 +139,7 @@ export default function StudentDialog({ student, onClose }) {
                       />
                     ))}
                     {values.parents.length < MAX_PARENTS && (
-                      <Button type="button" variant="outline" size="sm" onClick={() => push(newParent())}>
+                      <Button type="button" variant="outline" size="sm" onClick={() => push(newParent(language))}>
                         <Plus aria-hidden />
                         {t('students.addParent')}
                       </Button>
