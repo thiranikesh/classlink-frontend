@@ -1,11 +1,11 @@
-import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react'
+import { ListChecks } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
 import PageHeader from '@/components/common/PageHeader'
+import Pager from '@/components/common/Pager'
 import TestCard from '@/components/common/TestCard'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMyTests } from '@/hooks/useOnlineTests'
 
@@ -36,19 +36,7 @@ export default function MyTests() {
     <>
       <PageHeader title={t('nav.tests')} description={t('tests.studentText')} />
       {content}
-      {data?.totalPages > 1 && (
-        <nav aria-label={t('common.pages')} className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-          <span>{t('common.pageOf', { page: page + 1, total: data.totalPages })}</span>
-          <span className="flex gap-2">
-            <Button variant="outline" size="icon-sm" aria-label={t('common.previousPage')} disabled={page === 0} onClick={() => setPage(page - 1)}>
-              <ChevronLeft />
-            </Button>
-            <Button variant="outline" size="icon-sm" aria-label={t('common.nextPage')} disabled={page + 1 >= data.totalPages} onClick={() => setPage(page + 1)}>
-              <ChevronRight />
-            </Button>
-          </span>
-        </nav>
-      )}
+      <Pager page={page} totalPages={data?.totalPages} onChange={setPage} />
     </>
   )
 }

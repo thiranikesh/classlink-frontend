@@ -45,7 +45,9 @@
     "materials": "Class materials",
     "exams": "Exams and marks",
     "results": "Results",
-    "tests": "Online tests"
+    "tests": "Online tests",
+    "ask": "Ask a question",
+    "questions": "Student questions"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -121,7 +123,8 @@
     "startsAt": "Starts",
     "endsAt": "Ends",
     "exam": "Exam",
-    "marks": "Marks"
+    "marks": "Marks",
+    "studentAiEnabled": "Students may ask the AI questions"
   },
   "validation": {
     "required": "Fill in this field",
@@ -243,7 +246,11 @@
     "AI_BUSY": "The AI is busy. Try again in a minute.",
     "AI_LIMIT": "Your institute has used all its AI requests for this month.",
     "AI_NO_QUESTIONS": "The AI has no questions about this topic. Describe the topic differently.",
-    "AI_TOO_LONG": "The questions were too long. Ask for fewer at once, such as 5."
+    "AI_TOO_LONG": "The answer was too long. Ask for less at once.",
+    "AI_QUESTIONS_OFF": "Your institute has not turned on questions to the AI.",
+    "AI_TEST_OPEN": "You cannot ask questions while an online test of this subject is open.",
+    "AI_DAILY_LIMIT": "You have used all your questions for today. Ask again tomorrow.",
+    "QUESTION_NOT_FOUND": "This question no longer exists."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -532,7 +539,8 @@
     "removeGrade": "Remove grade {{grade}}",
     "ai": "AI",
     "aiText": "All institutes share the free AI allowance, so keep this low.",
-    "logoHint": "PNG or JPEG, up to 1 MB. Saved straight away."
+    "logoHint": "PNG or JPEG, up to 1 MB. Saved straight away.",
+    "studentAiHint": "Answers go straight to students and can be wrong. Turn this on for students under 18 only after the AI company confirms that they may use it."
   },
   "audit": {
     "text": "Important changes, who made them and when. Entries cannot be edited or deleted.",
@@ -837,5 +845,35 @@
     "answer": "Correct answer",
     "explanation": "Explanation",
     "marksHeader": "Marks"
+  },
+  "questions": {
+    "text": "Ask the AI about the subject of your class, in Sinhala or English.",
+    "teacherText": "See what your students asked the AI, and correct wrong answers.",
+    "yourQuestion": "Your question about {{subject}}",
+    "hint": "Do not write names, phone numbers or other personal details.",
+    "left": "Questions left today: {{left}} of {{limit}}",
+    "ask": "Ask",
+    "thinking": "Thinking…",
+    "teacherSees": "Your teacher can see your questions and the answers.",
+    "off": "Your institute has not turned on questions to the AI. You can still read your earlier questions.",
+    "mine": "Your questions",
+    "empty": "No questions yet",
+    "emptyTeacher": "Questions your students ask the AI will appear here.",
+    "aiAnswer": "AI answer",
+    "notFromMaterials": "Not from your class materials. Check with your teacher.",
+    "unsure": "The AI is not sure about this answer. Check with your teacher.",
+    "report": "This looks wrong",
+    "reported": "Reported as wrong",
+    "reportSent": "Your teacher will see this",
+    "correction": "From the teacher",
+    "correct": "Correct the answer",
+    "changeCorrection": "Change your correction",
+    "correctionLabel": "The right answer",
+    "correctionHint": "The student sees this above the AI answer.",
+    "correctionSaved": "Correction saved",
+    "kinds": {
+      "OFF_TOPIC": "This is not about the subject of this class. Try a question about the subject.",
+      "PERSONAL": "The AI cannot help with this. Please talk to a parent, a teacher or another adult you trust. If you are in danger, ask for help now."
+    }
   }
 }
