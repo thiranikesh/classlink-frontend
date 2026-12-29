@@ -6,6 +6,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import * as classApi from '@/api/classApi'
 import * as examApi from '@/api/examApi'
 import * as sessionApi from '@/api/sessionApi'
+import * as testApi from '@/api/testApi'
 import { AuthContext } from '@/context/AuthContext'
 import '@/lib/i18n'
 import { addDays, weekStart } from '@/lib/timetable'
@@ -15,6 +16,7 @@ import { today } from '@/validation/studentSchemas'
 vi.mock('@/api/classApi')
 vi.mock('@/api/examApi')
 vi.mock('@/api/sessionApi')
+vi.mock('@/api/testApi')
 
 const MONDAY = weekStart(today())
 const NEXT = addDays(MONDAY, 7)
@@ -25,6 +27,8 @@ const session = (id, date, more) => ({
 
 beforeEach(() => {
   vi.resetAllMocks()
+  testApi.findTests.mockResolvedValue({ items: [], page: 0, totalPages: 1 })
+  testApi.findMyTests.mockResolvedValue({ items: [], page: 0, totalPages: 1 })
   sessionApi.getWeek.mockImplementation(({ from }) =>
     Promise.resolve(
       from === NEXT

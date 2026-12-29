@@ -6,6 +6,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import * as examApi from '@/api/examApi'
 import * as materialApi from '@/api/materialApi'
 import * as sessionApi from '@/api/sessionApi'
+import * as testApi from '@/api/testApi'
 import { AuthContext } from '@/context/AuthContext'
 import '@/lib/i18n'
 import ExamDetails from '@/pages/shared/ExamDetails'
@@ -16,6 +17,7 @@ import Exams from '@/pages/teacher/Exams'
 vi.mock('@/api/examApi')
 vi.mock('@/api/materialApi')
 vi.mock('@/api/sessionApi')
+vi.mock('@/api/testApi')
 
 const EXAM = { id: 3, version: 4, classId: 7, className: 'Maths 10', title: 'Term test', examDate: '2026-01-10', totalMarks: 50, status: 'DRAFT', publishedAt: null }
 const row = (studentId, fullName, marks, more) => ({ studentId, studentNo: `S-${studentId}`, fullName, marks, absent: false, grade: null, rank: null, ...more })
@@ -27,6 +29,8 @@ const result = (examId, more) => ({
 
 beforeEach(() => {
   vi.resetAllMocks()
+  testApi.findTests.mockResolvedValue({ items: [], page: 0, totalPages: 1 })
+  testApi.findMyTests.mockResolvedValue({ items: [], page: 0, totalPages: 1 })
   materialApi.getMyClasses.mockResolvedValue([{ id: 7, name: 'Maths 10', status: 'ACTIVE' }, { id: 8, name: 'Art 10', status: 'ACTIVE' }])
   examApi.findExams.mockResolvedValue(page(EXAM))
   sessionApi.getWeek.mockResolvedValue([])
