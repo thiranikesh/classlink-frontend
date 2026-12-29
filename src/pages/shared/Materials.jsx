@@ -1,10 +1,10 @@
 import { BookOpen } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import ClassSelect from '@/components/common/ClassSelect'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
 import PageHeader from '@/components/common/PageHeader'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useMyClasses } from '@/hooks/useMaterials'
@@ -32,18 +32,7 @@ export default function Materials() {
     content = (
       <>
         <div className="mb-4 space-y-1.5">
-          <Select value={String(selected.id)} onValueChange={(value) => value && setChosenId(Number(value))}>
-            <SelectTrigger aria-label={t('fields.class')} className="w-full bg-card sm:w-80">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {classes.map(({ id, name, status }) => (
-                <SelectItem key={id} value={String(id)}>
-                  {status === 'ACTIVE' ? name : `${name} (${t(`status.${status}`)})`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ClassSelect classes={classes} value={selected.id} onChange={setChosenId} />
           <p className="text-sm text-muted-foreground">{[selected.subject, t('students.gradeNumber', { grade: selected.grade }), !isTeacher && selected.teacherName].filter(Boolean).join(' · ')}</p>
         </div>
         <ClassMaterials key={selected.id} classId={selected.id} canManage={isTeacher} />
