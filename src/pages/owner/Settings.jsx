@@ -124,6 +124,7 @@ export default function Settings() {
                 </FieldArray>
               </Section>
               <Section title={t('settings.ai')} text={t('settings.aiText')}>
+                <FormField name="studentAiEnabled" label={t('fields.studentAiEnabled')} hint={t('settings.studentAiHint')} as="switch" className="sm:col-span-2" />
                 <FormField name="studentAiDailyLimit" label={t('fields.studentAiDailyLimit')} type="number" min={0} max={100} />
               </Section>
               <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center justify-end gap-3 bg-background/90 px-1 py-4 backdrop-blur">

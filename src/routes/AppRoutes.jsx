@@ -27,9 +27,11 @@ const Results = lazy(() => import('@/pages/shared/Results'))
 const TestDetails = lazy(() => import('@/pages/shared/TestDetails'))
 const Timetable = lazy(() => import('@/pages/shared/Timetable'))
 const AuditLog = lazy(() => import('@/pages/shared/AuditLog'))
+const AskQuestion = lazy(() => import('@/pages/student/AskQuestion'))
 const MyTests = lazy(() => import('@/pages/student/MyTests'))
 const TakeTest = lazy(() => import('@/pages/student/TakeTest'))
 const TestReview = lazy(() => import('@/pages/student/TestReview'))
+const StudentQuestions = lazy(() => import('@/pages/teacher/StudentQuestions'))
 const Exams = lazy(() => import('@/pages/teacher/Exams'))
 
 export default function AppRoutes() {
@@ -90,6 +92,7 @@ export default function AppRoutes() {
         <Route path="tests/:id" element={<TestDetails />} />
         <Route path="tests/:id/print" element={<PrintTest />} />
         <Route path="materials" element={<Materials />} />
+        <Route path="questions" element={<StudentQuestions />} />
       </Route>
       <Route path="student" element={<ProtectedRoute role="STUDENT" />}>
         <Route index element={<Timetable />} />
@@ -98,6 +101,7 @@ export default function AppRoutes() {
         <Route path="tests/:id/review" element={<TestReview />} />
         <Route path="results" element={<Results />} />
         <Route path="materials" element={<Materials />} />
+        <Route path="questions" element={<AskQuestion />} />
       </Route>
       <Route path="parent" element={<ProtectedRoute role="PARENT" />}>
         <Route index element={<Timetable />} />
