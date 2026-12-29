@@ -7,8 +7,10 @@ import PageHeader from '@/components/common/PageHeader'
 import StatusBadge from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useAuth } from '@/hooks/useAuth'
 import { useClass } from '@/hooks/useClasses'
 import { formatDate, formatMoney } from '@/lib/format'
+import ClassMaterials from '@/pages/shared/ClassMaterials'
 import ClassDialog from './ClassDialog'
 import ClassStudents from './ClassStudents'
 import ClassTimes from './ClassTimes'
@@ -16,6 +18,7 @@ import ClassTimes from './ClassTimes'
 export default function ClassDetails() {
   const { t } = useTranslation()
   const { id } = useParams()
+  const { user } = useAuth()
   const [editing, setEditing] = useState(false)
   const { data: tuitionClass, error, refetch } = useClass(id)
 
@@ -62,6 +65,7 @@ export default function ClassDetails() {
         </dl>
         <ClassTimes tuitionClass={tuitionClass} />
         <ClassStudents tuitionClass={tuitionClass} />
+        <ClassMaterials classId={tuitionClass.id} canManage={user.role === 'OWNER'} />
       </div>
       {editing && <ClassDialog tuitionClass={tuitionClass} onClose={() => setEditing(false)} />}
     </>

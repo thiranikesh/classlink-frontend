@@ -28,7 +28,9 @@
     "chooseImage": "Choose image",
     "changeImage": "Change image",
     "back": "Back",
-    "change": "Change"
+    "change": "Change",
+    "chooseFile": "Choose file",
+    "noFile": "No file chosen"
   },
   "nav": {
     "home": "Home",
@@ -39,7 +41,8 @@
     "settings": "Settings",
     "classes": "Classes",
     "halls": "Halls",
-    "timetable": "Timetable"
+    "timetable": "Timetable",
+    "materials": "Class materials"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -124,7 +127,11 @@
     "money": "Enter an amount, such as 2000 or 2000.50",
     "fromToday": "Choose today or a later date",
     "endAfterStart": "This must be after the start time",
-    "chooseStudent": "Choose a student"
+    "chooseStudent": "Choose a student",
+    "chooseFile": "Choose a file",
+    "fileType": "Choose a PDF, Word, PowerPoint, PNG or JPEG file",
+    "fileSize": "The file can be at most 20 MB",
+    "link": "Enter a full web address, such as https://example.com"
   },
   "errors": {
     "UNEXPECTED_ERROR": "Something went wrong. Try again.",
@@ -188,7 +195,11 @@
     "SESSION_STARTED": "This class has already started, so it cannot be moved.",
     "TIME_IN_PAST": "Choose a time that is still ahead.",
     "DATE_TOO_FAR": "Choose a date up to the end of next month.",
-    "NOTHING_CHANGED": "Choose a different date, time or hall."
+    "NOTHING_CHANGED": "Choose a different date, time or hall.",
+    "MATERIAL_NOT_FOUND": "This material no longer exists.",
+    "INVALID_FILE": "This file could not be used. Choose a PDF, Word (.docx), PowerPoint (.pptx), PNG or JPEG file.",
+    "INVALID_LINK": "Enter a full web address, such as https://example.com.",
+    "FILE_OR_LINK": "Add either a file or a link."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -539,5 +550,48 @@
       "title": "Your SMS limit for this month is reached ({{used}} of {{limit}})",
       "text": "Only login codes and class changes are being sent. Other messages are not sent."
     }
+  },
+  "materials": {
+    "text": "Notes and files from your teachers.",
+    "teacherText": "Share notes, papers and links with your classes.",
+    "add": "Add material",
+    "addText": "Students in this class can open it as soon as you add it.",
+    "edit": "Edit material",
+    "editText": "To replace the file or link, delete this material and add a new one.",
+    "editOne": "Edit {{title}}",
+    "delete": "Delete material",
+    "deleteText": "“{{title}}” will be removed for everyone in the class. This cannot be undone.",
+    "deleteOne": "Delete {{title}}",
+    "added": "Material added",
+    "deleted": "Material deleted",
+    "source": "What to add",
+    "sources": {
+      "FILE": "File",
+      "LINK": "Link"
+    },
+    "file": "File",
+    "fileHint": "PDF, Word, PowerPoint, PNG or JPEG, up to 20 MB.",
+    "link": "Web address",
+    "linkHint": "For example a YouTube video.",
+    "title": "Title",
+    "topic": "Topic",
+    "topicHint": "Optional. For example: Algebra.",
+    "description": "Description (optional)",
+    "actions": "Actions",
+    "open": "Open {{title}}",
+    "download": "Download {{title}}",
+    "types": {
+      "PDF": "PDF",
+      "DOCX": "Word",
+      "PPTX": "PowerPoint",
+      "PNG": "Picture",
+      "JPG": "Picture",
+      "LINK": "Link"
+    },
+    "empty": "No materials yet",
+    "emptyText": "Files from the teacher will appear here.",
+    "emptyManage": "Add a PDF, a slide show or a link for this class.",
+    "noClasses": "You have no classes yet",
+    "noClassesText": "Ask the institute office if this is not right."
   }
 }

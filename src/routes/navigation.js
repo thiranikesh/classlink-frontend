@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, DoorOpen, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -13,6 +13,7 @@ export const HOME = {
 const home = (to) => ({ to, label: 'nav.home', icon: LayoutDashboard, end: true })
 /** Their first page is the timetable. */
 const timetable = (to) => ({ to, label: 'nav.timetable', icon: CalendarDays, end: true })
+const materials = (to) => ({ to, label: 'nav.materials', icon: FolderOpen })
 
 export const NAVIGATION = {
   PLATFORM_ADMIN: [{ to: '/platform/institutes', label: 'nav.institutes', icon: Building2 }],
@@ -32,8 +33,8 @@ export const NAVIGATION = {
     { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
-  TEACHER: [timetable('/teacher')],
-  STUDENT: [timetable('/student')],
+  TEACHER: [timetable('/teacher'), materials('/teacher/materials')],
+  STUDENT: [timetable('/student'), materials('/student/materials')],
   PARENT: [timetable('/parent')],
 }
 
