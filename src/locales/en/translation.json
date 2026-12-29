@@ -49,7 +49,8 @@
     "ask": "Ask a question",
     "questions": "Student questions",
     "progress": "Student progress",
-    "messages": "Messages"
+    "messages": "Messages",
+    "fees": "Fees"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -77,7 +78,14 @@
     "MARKED": "Marked",
     "STARTED": "Started",
     "DONE": "Finished",
-    "MISSED": "Missed"
+    "MISSED": "Missed",
+    "PAID": "Paid",
+    "PARTLY_PAID": "Partly paid",
+    "UNPAID": "Not paid",
+    "OVERDUE": "Overdue",
+    "WAIVED": "Waived",
+    "FREE": "No fee",
+    "VOID": "VOID"
   },
   "fields": {
     "instituteCode": "Institute code",
@@ -127,7 +135,10 @@
     "exam": "Exam",
     "marks": "Marks",
     "studentAiEnabled": "Students may ask the AI questions",
-    "parent": "Parent"
+    "parent": "Parent",
+    "month": "Month",
+    "amount": "Amount",
+    "receipt": "Receipt number"
   },
   "validation": {
     "required": "Fill in this field",
@@ -156,7 +167,9 @@
     "marks": "Enter marks from 0 to the total, with at most 2 decimals",
     "closeAfterOpen": "This must be after the opening time",
     "correctAnswer": "Choose the correct answer",
-    "sameAnswer": "Two answers are the same"
+    "sameAnswer": "Two answers are the same",
+    "amount": "Enter an amount, such as 2000 or 2000.50",
+    "aboveBalance": "This is more than what is left to pay"
   },
   "errors": {
     "UNEXPECTED_ERROR": "Something went wrong. Try again.",
@@ -257,7 +270,15 @@
     "CONVERSATION_NOT_FOUND": "This conversation was not found.",
     "CONTACT_NOT_FOUND": "You cannot write to this person now. The student may have left the class.",
     "CONVERSATION_CLOSED": "No new messages can be sent, because the student or the teacher is no longer in this class.",
-    "MESSAGE_LIMIT": "Too many messages at once. Wait a minute and try again."
+    "MESSAGE_LIMIT": "Too many messages at once. Wait a minute and try again.",
+    "FEE_NOT_FOUND": "This fee was not found",
+    "PAYMENT_NOT_FOUND": "This payment was not found",
+    "PAYMENT_ALREADY_VOID": "This payment is already void",
+    "PAYMENT_EXCEEDS_BALANCE": "An amount is more than what is left to pay. Someone may have just taken a payment. Check the amounts and try again.",
+    "WAIVER_EXCEEDS_BALANCE": "This is more than what is left to pay",
+    "REFERENCE_REQUIRED": "Enter the reference number of the bank transfer",
+    "PAYMENT_KEY_REUSED": "A payment from this window was already recorded, but with other details. Close the window and check the list of payments before you try again.",
+    "FEE_BALANCE_CHANGED": "The amount left to pay has changed. Close this window and check the fee before you try again."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -576,7 +597,9 @@
       "SESSION_CANCELLED": "Class cancelled",
       "SESSION_MOVED": "Class moved",
       "PUBLISHED_MARK_CHANGED": "Published marks changed",
-      "CONVERSATION_READ": "Conversation read by the owner"
+      "CONVERSATION_READ": "Conversation read by the owner",
+      "FEE_WAIVED": "Fee waived",
+      "PAYMENT_VOIDED": "Payment marked void"
     },
     "logo": {
       "UPDATED": "Changed",
@@ -962,5 +985,68 @@
       "TEACHER": "To write first, open a student under Student progress and press Message parent.",
       "OWNER": "Conversations appear here when parents and teachers write to each other."
     }
+  },
+  "fees": {
+    "text": "Who has paid, and who has not.",
+    "myText": "Monthly fees and receipts.",
+    "tabs": {
+      "monthly": "Monthly fees",
+      "payments": "Payments"
+    },
+    "search": "Search by name or student ID",
+    "searchPayments": "Search by name, student ID or receipt number",
+    "month": "Month",
+    "allMonths": "All months",
+    "notFullyPaid": "Still to pay",
+    "fee": "Fee",
+    "toPay": "To pay",
+    "dueDate": "Due date",
+    "amount": "Amount",
+    "amountLabel": "Amount (Rs.)",
+    "billed": "Fees this month",
+    "collected": "Received",
+    "waivedTotal": "Waived",
+    "outstanding": "Still to pay",
+    "empty": "No fees for this month",
+    "emptyText": "A fee is created when a student joins a class, and on the 1st of each month.",
+    "myEmptyText": "Fees appear here when you join a class.",
+    "record": "Record payment",
+    "recordText": "For money the office has received.",
+    "recordAmount": "Record {{amount}}",
+    "recorded": "Payment recorded",
+    "payingFor": "Paying for (Rs.)",
+    "nothingToPay": "This student has nothing to pay.",
+    "toPayAmount": "{{amount}} to pay",
+    "amountFor": "Amount for {{name}}, {{month}}",
+    "leaveEmpty": "Leave an amount empty to skip it.",
+    "enterAmount": "Enter at least one amount",
+    "method": "Payment method",
+    "methods": {
+      "CASH": "Cash",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "reference": "Bank reference number",
+    "pay": "Pay",
+    "payFor": "Record a payment for {{name}}, {{className}}",
+    "waive": "Waive fee",
+    "waiveShort": "Waive",
+    "waiveFor": "Waive the fee of {{name}}, {{className}}",
+    "waiveWarning": "The student will not have to pay this amount. This cannot be undone.",
+    "waived": "Fee waived",
+    "receipt": "Receipt",
+    "receiptText": "Print it, or choose “Save as PDF” in the print window.",
+    "receiptNo": "Receipt number",
+    "receivedAt": "Received on",
+    "receivedBy": "Received by",
+    "total": "Total",
+    "noPayments": "No payments yet",
+    "void": "Mark as void",
+    "voidWarning": "Use this for a mistake. The receipt keeps its number and the student has to pay the amount again. This cannot be undone.",
+    "voided": "Payment marked as void",
+    "voidReason": "This payment is void. Reason: {{reason}}",
+    "dueOn": "Due on {{date}}",
+    "totalToPay": "Total to pay",
+    "allPaid": "Everything is paid",
+    "payAtOffice": "Pay at the office of your institute."
   }
 }
