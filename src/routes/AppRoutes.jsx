@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { ADDRESS_INSTITUTE, HAS_INSTITUTE_ADDRESSES } from '@/lib/address'
 import Home from '@/pages/public/Home'
 import InstituteApplication from '@/pages/public/InstituteApplication'
+import InstituteLogin from '@/pages/public/InstituteLogin'
 import Login from '@/pages/public/Login'
 import NotFound from '@/pages/public/NotFound'
 import SetPassword from '@/pages/public/SetPassword'
@@ -51,6 +52,7 @@ export default function AppRoutes() {
         ) : (
           <>
             <Route index element={<Home />} />
+            <Route path="login" element={<InstituteLogin />} />
             <Route path="apply" element={<InstituteApplication />} />
             <Route path="platform/login" element={<Login />} />
           </>
