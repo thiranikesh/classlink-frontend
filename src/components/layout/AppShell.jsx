@@ -13,7 +13,7 @@ function Navigation({ items, onNavigate }) {
   const { t } = useTranslation()
   return (
     <nav aria-label={t('common.menu')} className="space-y-1">
-      {items.map(({ to, label, icon: Icon, end }) => (
+      {items.map(({ to, label, icon: Icon, end, count = 0 }) => (
         <NavLink
           key={to}
           to={to}
@@ -28,6 +28,12 @@ function Navigation({ items, onNavigate }) {
         >
           <Icon className="size-4.5" aria-hidden />
           {t(label)}
+          {count > 0 && (
+            <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1.5 text-xs font-semibold text-sidebar tabular-nums">
+              {count > 99 ? '99+' : count}
+              <span className="sr-only"> {t('messages.unread')}</span>
+            </span>
+          )}
         </NavLink>
       ))}
     </nav>
@@ -57,8 +63,9 @@ export default function AppShell({ user, items, onLanguageChange, onLogout }) {
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur sm:px-6 print:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t('common.openMenu')}>
+              <Button variant="ghost" size="icon" className="relative lg:hidden" aria-label={t('common.openMenu')}>
                 <Menu />
+                {items.some(({ count }) => count > 0) && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full border-2 border-background bg-destructive" aria-hidden />}
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="border-0 bg-sidebar p-4 text-sidebar-foreground">

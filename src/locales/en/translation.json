@@ -48,7 +48,8 @@
     "tests": "Online tests",
     "ask": "Ask a question",
     "questions": "Student questions",
-    "progress": "Student progress"
+    "progress": "Student progress",
+    "messages": "Messages"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -125,7 +126,8 @@
     "endsAt": "Ends",
     "exam": "Exam",
     "marks": "Marks",
-    "studentAiEnabled": "Students may ask the AI questions"
+    "studentAiEnabled": "Students may ask the AI questions",
+    "parent": "Parent"
   },
   "validation": {
     "required": "Fill in this field",
@@ -251,7 +253,11 @@
     "AI_QUESTIONS_OFF": "Your institute has not turned on questions to the AI.",
     "AI_TEST_OPEN": "You cannot ask questions while an online test of this subject is open.",
     "AI_DAILY_LIMIT": "You have used all your questions for today. Ask again tomorrow.",
-    "QUESTION_NOT_FOUND": "This question no longer exists."
+    "QUESTION_NOT_FOUND": "This question no longer exists.",
+    "CONVERSATION_NOT_FOUND": "This conversation was not found.",
+    "CONTACT_NOT_FOUND": "You cannot write to this person now. The student may have left the class.",
+    "CONVERSATION_CLOSED": "No new messages can be sent, because the student or the teacher is no longer in this class.",
+    "MESSAGE_LIMIT": "Too many messages at once. Wait a minute and try again."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -568,7 +574,8 @@
       "ENROLMENT_ENDED": "Student left a class",
       "SESSION_CANCELLED": "Class cancelled",
       "SESSION_MOVED": "Class moved",
-      "PUBLISHED_MARK_CHANGED": "Published marks changed"
+      "PUBLISHED_MARK_CHANGED": "Published marks changed",
+      "CONVERSATION_READ": "Conversation read by the owner"
     },
     "logo": {
       "UPDATED": "Changed",
@@ -920,6 +927,39 @@
       "LOW_AVERAGE": "Average is below 40%",
       "FALLING": "Latest mark is {{points}} points below the earlier average",
       "MISSED_EXAMS": "Missed 2 or more of the last 3 exams"
+    }
+  },
+  "messages": {
+    "new": "New message",
+    "messageParent": "Message parent",
+    "conversation": "Conversation",
+    "search": "Search by name or class",
+    "empty": "No messages yet",
+    "choose": "Choose a conversation",
+    "unread": "unread",
+    "you": "You: {{text}}",
+    "seen": "Seen",
+    "sent": "Sent",
+    "earlier": "Show earlier messages",
+    "write": "Write a message",
+    "send": "Send",
+    "closed": "No new messages can be sent, because the student or the teacher is no longer in this class. You can still read the old ones.",
+    "ownerReads": "Messages cannot be changed or deleted. The owner of the institute can read them, for example after a complaint.",
+    "noContacts": "There is nobody to write to",
+    "noContactsTeacher": "The student has no parent registered, or is not in your class now.",
+    "noContactsParent": "You can write to a teacher when your child is in one of their classes.",
+    "chooseParent": "Who do you want to write to?",
+    "chooseTeacher": "Which teacher do you want to write to?",
+    "notJoined": "This parent has not logged in yet. They will see your message when they do.",
+    "text": {
+      "PARENT": "Write to the teachers of your child's classes.",
+      "TEACHER": "Talk with the parents of your students.",
+      "OWNER": "Messages between parents and teachers. You can read them, but not write. Each time you open one, it is recorded in the change history."
+    },
+    "emptyText": {
+      "PARENT": "Press New message to write to a teacher.",
+      "TEACHER": "To write first, open a student under Student progress and press Message parent.",
+      "OWNER": "Conversations appear here when parents and teachers write to each other."
     }
   }
 }
