@@ -30,6 +30,15 @@ export function formatLocal(value) {
   return value ? `${formatDate(value.slice(0, 10))}, ${formatTime(value.slice(11))}` : ''
 }
 
+const OFFSET = '+05:30'
+const OFFSET_MS = 5.5 * 60 * 60 * 1000
+
+/** Turns a moment into the Sri Lankan time that a date and time field needs, such as 2026-12-29T16:00 */
+export const toLocalInput = (value) => new Date(new Date(value).getTime() + OFFSET_MS).toISOString().slice(0, 16)
+
+/** The moment meant by a date and time field, wherever the browser is. */
+export const fromLocalInput = (value) => new Date(`${value.slice(0, 16)}${OFFSET}`).toISOString()
+
 /** Shows 1572864 as 1.5 MB */
 export function formatFileSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`

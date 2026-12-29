@@ -22,9 +22,14 @@ const Staff = lazy(() => import('@/pages/owner/Staff'))
 const Institutes = lazy(() => import('@/pages/platform/Institutes'))
 const ExamDetails = lazy(() => import('@/pages/shared/ExamDetails'))
 const Materials = lazy(() => import('@/pages/shared/Materials'))
+const PrintTest = lazy(() => import('@/pages/shared/PrintTest'))
 const Results = lazy(() => import('@/pages/shared/Results'))
+const TestDetails = lazy(() => import('@/pages/shared/TestDetails'))
 const Timetable = lazy(() => import('@/pages/shared/Timetable'))
 const AuditLog = lazy(() => import('@/pages/shared/AuditLog'))
+const MyTests = lazy(() => import('@/pages/student/MyTests'))
+const TakeTest = lazy(() => import('@/pages/student/TakeTest'))
+const TestReview = lazy(() => import('@/pages/student/TestReview'))
 const Exams = lazy(() => import('@/pages/teacher/Exams'))
 
 export default function AppRoutes() {
@@ -61,6 +66,8 @@ export default function AppRoutes() {
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="halls" element={<Halls />} />
         <Route path="exams/:id" element={<ExamDetails />} />
+        <Route path="tests/:id" element={<TestDetails />} />
+        <Route path="tests/:id/print" element={<PrintTest />} />
         <Route path="staff" element={<Staff />} />
         <Route path="audit-log" element={<AuditLog />} />
         <Route path="settings" element={<Settings />} />
@@ -72,16 +79,23 @@ export default function AppRoutes() {
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="halls" element={<Halls />} />
         <Route path="exams/:id" element={<ExamDetails />} />
+        <Route path="tests/:id" element={<TestDetails />} />
+        <Route path="tests/:id/print" element={<PrintTest />} />
         <Route path="audit-log" element={<AuditLog />} />
       </Route>
       <Route path="teacher" element={<ProtectedRoute role="TEACHER" />}>
         <Route index element={<Timetable />} />
         <Route path="exams" element={<Exams />} />
         <Route path="exams/:id" element={<ExamDetails />} />
+        <Route path="tests/:id" element={<TestDetails />} />
+        <Route path="tests/:id/print" element={<PrintTest />} />
         <Route path="materials" element={<Materials />} />
       </Route>
       <Route path="student" element={<ProtectedRoute role="STUDENT" />}>
         <Route index element={<Timetable />} />
+        <Route path="tests" element={<MyTests />} />
+        <Route path="tests/:id" element={<TakeTest />} />
+        <Route path="tests/:id/review" element={<TestReview />} />
         <Route path="results" element={<Results />} />
         <Route path="materials" element={<Materials />} />
       </Route>

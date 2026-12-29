@@ -41,11 +41,11 @@ export default function AppShell({ user, items, onLanguageChange, onLogout }) {
   const place = user.instituteName ?? t('roles.PLATFORM_ADMIN')
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr] print:block">
       <a href="#content" className="sr-only z-50 rounded-md bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         {t('common.skipToContent')}
       </a>
-      <aside className="sticky top-0 hidden h-svh flex-col bg-sidebar p-4 text-sidebar-foreground lg:flex">
+      <aside className="sticky top-0 hidden h-svh flex-col bg-sidebar p-4 text-sidebar-foreground lg:flex print:hidden">
         <Logo className="px-2 py-2 text-white" />
         <p className="mt-4 mb-3 truncate px-3 text-xs text-sidebar-foreground/70" title={place}>
           {place}
@@ -54,7 +54,7 @@ export default function AppShell({ user, items, onLanguageChange, onLogout }) {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur sm:px-6 print:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t('common.openMenu')}>
@@ -82,7 +82,7 @@ export default function AppShell({ user, items, onLanguageChange, onLogout }) {
             </Button>
           </div>
         </header>
-        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 outline-none sm:px-6">
+        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 outline-none sm:px-6 print:max-w-none print:p-0">
           <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
             <Outlet />
           </Suspense>

@@ -16,6 +16,7 @@ import { addDays, canChange, entriesOn, timeRange, weekday, weekStart } from '@/
 import { cn } from '@/lib/utils'
 import { HOME } from '@/routes/navigation'
 import { today } from '@/validation/studentSchemas'
+import OpenTests from '@/pages/student/OpenTests'
 import LatestResults from './LatestResults'
 import SessionDialog from './SessionDialog'
 
@@ -113,6 +114,7 @@ export default function Timetable() {
     <>
       <PageHeader title={t('welcome.title', { name: user.fullName })} description={t(isTeacher ? 'timetable.teacherText' : 'timetable.text')} />
       <ChildPicker childList={children.data} value={studentId} onChange={setChildId} />
+      {user.role === 'STUDENT' && <OpenTests />}
       {(user.role === 'STUDENT' || studentId !== undefined) && <LatestResults key={studentId} studentId={studentId} to={`${HOME[user.role]}/results`} />}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Button variant="outline" size="icon" aria-label={t('timetable.previousWeek')} onClick={() => setFrom(addDays(from, -7))}>

@@ -8,6 +8,7 @@ import PageHeader from '@/components/common/PageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMyClasses } from '@/hooks/useMaterials'
 import ClassExams from '@/pages/shared/ClassExams'
+import ClassTests from '@/pages/shared/ClassTests'
 
 /** The chosen class is kept in the address, so that going back from an exam shows the same class. */
 export default function Exams() {
@@ -30,6 +31,7 @@ export default function Exams() {
       <div className="space-y-4">
         <ClassSelect classes={classes} value={selected.id} onChange={(id) => setParams({ class: id }, { replace: true })} />
         <ClassExams key={selected.id} classId={selected.id} base="/teacher" canManage />
+        <ClassTests key={`tests-${selected.id}`} classId={selected.id} base="/teacher" canManage />
       </div>
     )
   }
