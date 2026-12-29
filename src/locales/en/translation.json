@@ -42,7 +42,9 @@
     "classes": "Classes",
     "halls": "Halls",
     "timetable": "Timetable",
-    "materials": "Class materials"
+    "materials": "Class materials",
+    "exams": "Exams and marks",
+    "results": "Results"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -60,7 +62,9 @@
     "INACTIVE": "Inactive",
     "NOT_JOINED": "Password not set",
     "MOVED": "Moved",
-    "CANCELLED": "Cancelled"
+    "CANCELLED": "Cancelled",
+    "DRAFT": "Not published",
+    "PUBLISHED": "Published"
   },
   "fields": {
     "instituteCode": "Institute code",
@@ -106,7 +110,9 @@
     "endDate": "Left on",
     "hall": "Hall",
     "startsAt": "Starts",
-    "endsAt": "Ends"
+    "endsAt": "Ends",
+    "exam": "Exam",
+    "marks": "Marks"
   },
   "validation": {
     "required": "Fill in this field",
@@ -131,7 +137,8 @@
     "chooseFile": "Choose a file",
     "fileType": "Choose a PDF, Word, PowerPoint, PNG or JPEG file",
     "fileSize": "The file can be at most 20 MB",
-    "link": "Enter a full web address, such as https://example.com"
+    "link": "Enter a full web address, such as https://example.com",
+    "marks": "Enter marks from 0 to the total, with at most 2 decimals"
   },
   "errors": {
     "UNEXPECTED_ERROR": "Something went wrong. Try again.",
@@ -199,7 +206,16 @@
     "MATERIAL_NOT_FOUND": "This material no longer exists.",
     "INVALID_FILE": "This file could not be used. Choose a PDF, Word (.docx), PowerPoint (.pptx), PNG or JPEG file.",
     "INVALID_LINK": "Enter a full web address, such as https://example.com.",
-    "FILE_OR_LINK": "Add either a file or a link."
+    "FILE_OR_LINK": "Add either a file or a link.",
+    "EXAM_NOT_FOUND": "This exam no longer exists.",
+    "EXAM_PUBLISHED": "These marks are already published. Correct a student’s marks instead.",
+    "EXAM_NOT_PUBLISHED": "These marks are not published yet.",
+    "EXAM_NOT_HELD": "Marks can be entered from the day of the exam.",
+    "MARK_OUT_OF_RANGE": "Marks must be from 0 to the total of the exam.",
+    "MARK_NEEDED": "Enter the marks, or choose Absent.",
+    "MARK_UNCHANGED": "The student already has these marks.",
+    "MARKS_MISSING": "Every student needs marks or Absent before publishing.",
+    "TOTAL_TOO_LOW": "A student already has more marks than this total."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -473,7 +489,7 @@
     "attendanceText": "Minutes are counted from the start of the class.",
     "results": "Results",
     "resultsText": "How marks are shown to students and parents.",
-    "showRankHint": "Students see only their own rank, never other students' marks.",
+    "showRankHint": "Students and parents also see the names and marks of the first three places. Other marks stay hidden.",
     "gradeName": "Grade",
     "gradeFrom": "From (%)",
     "addGrade": "Add grade",
@@ -506,11 +522,15 @@
       "ENROLMENT_STARTED": "Student joined a class",
       "ENROLMENT_ENDED": "Student left a class",
       "SESSION_CANCELLED": "Class cancelled",
-      "SESSION_MOVED": "Class moved"
+      "SESSION_MOVED": "Class moved",
+      "PUBLISHED_MARK_CHANGED": "Published marks changed"
     },
     "logo": {
       "UPDATED": "Changed",
       "REMOVED": "Removed"
+    },
+    "marks": {
+      "ABSENT": "Absent"
     }
   },
   "platform": {
@@ -593,5 +613,69 @@
     "emptyManage": "Add a PDF, a slide show or a link for this class.",
     "noClasses": "You have no classes yet",
     "noClassesText": "Ask the institute office if this is not right."
+  },
+  "exams": {
+    "text": "Create an exam, enter the marks, then publish them to students and parents.",
+    "list": "Exams",
+    "exam": "Exam",
+    "title": "Title",
+    "date": "Date of the exam",
+    "total": "Total marks",
+    "outOf": "Out of {{total}}",
+    "add": "Add exam",
+    "edit": "Edit exam",
+    "dialogText": "Marks can be entered from the day of the exam.",
+    "added": "Exam added",
+    "empty": "No exams yet",
+    "emptyText": "Exams added by the teacher will appear here.",
+    "emptyManage": "Add an exam to start entering marks.",
+    "marks": "Marks",
+    "marksOutOf": "Marks (out of {{total}})",
+    "marksOf": "Marks of {{name}}",
+    "grade": "Grade",
+    "rank": "Rank",
+    "absent": "Absent",
+    "absentOne": "{{name}} was absent",
+    "wrongMark": "From 0 to {{total}}, with at most 2 decimals",
+    "done": "{{done}} of {{all}} students done",
+    "notSaved": "Not saved yet",
+    "saveMarks": "Save marks",
+    "marksSaved": "Marks saved",
+    "draftText": "Students and parents cannot see these marks until you publish them.",
+    "notHeld": "Marks can be entered from the day of the exam.",
+    "noStudents": "No students for this exam",
+    "noStudentsText": "Only students who were in the class on the day of the exam are listed.",
+    "average": "Average",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "seeProgress": "See the results of {{name}}",
+    "publish": "Publish marks",
+    "publishAndSend": "Publish and send SMS",
+    "publishWarning": "Students and parents will see these marks. Published marks cannot be hidden again, only corrected.",
+    "noSms": "No parents are registered, so no SMS is sent.",
+    "published": "Marks published",
+    "correct": "Correct marks",
+    "correctOne": "Correct the marks of {{name}}",
+    "corrected": "Marks corrected",
+    "wasAbsent": "Was absent",
+    "reasonHint": "Kept in the change history.",
+    "sendSms": "Tell the parents by SMS",
+    "sendSmsHint": "Sends the corrected marks.",
+    "delete": "Delete exam",
+    "deleteText": "“{{title}}” and all its marks will be deleted. This cannot be undone.",
+    "deleted": "Exam deleted"
+  },
+  "results": {
+    "text": "Published marks, and progress in each class.",
+    "latest": "Latest marks",
+    "all": "All results",
+    "empty": "No marks yet",
+    "emptyText": "Marks appear here when the teacher publishes them.",
+    "student": "Student",
+    "average": "Class average",
+    "rank": "Rank {{rank}} of {{ranked}}",
+    "grade": "Grade {{grade}}",
+    "topThree": "First three places",
+    "chart": "Progress over time"
   }
 }

@@ -20,9 +20,12 @@ const Students = lazy(() => import('@/pages/office/Students'))
 const Settings = lazy(() => import('@/pages/owner/Settings'))
 const Staff = lazy(() => import('@/pages/owner/Staff'))
 const Institutes = lazy(() => import('@/pages/platform/Institutes'))
+const ExamDetails = lazy(() => import('@/pages/shared/ExamDetails'))
 const Materials = lazy(() => import('@/pages/shared/Materials'))
+const Results = lazy(() => import('@/pages/shared/Results'))
 const Timetable = lazy(() => import('@/pages/shared/Timetable'))
 const AuditLog = lazy(() => import('@/pages/shared/AuditLog'))
+const Exams = lazy(() => import('@/pages/teacher/Exams'))
 
 export default function AppRoutes() {
   const { changeLanguage } = useAuth()
@@ -57,6 +60,7 @@ export default function AppRoutes() {
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="halls" element={<Halls />} />
+        <Route path="exams/:id" element={<ExamDetails />} />
         <Route path="staff" element={<Staff />} />
         <Route path="audit-log" element={<AuditLog />} />
         <Route path="settings" element={<Settings />} />
@@ -67,18 +71,23 @@ export default function AppRoutes() {
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="halls" element={<Halls />} />
+        <Route path="exams/:id" element={<ExamDetails />} />
         <Route path="audit-log" element={<AuditLog />} />
       </Route>
       <Route path="teacher" element={<ProtectedRoute role="TEACHER" />}>
         <Route index element={<Timetable />} />
+        <Route path="exams" element={<Exams />} />
+        <Route path="exams/:id" element={<ExamDetails />} />
         <Route path="materials" element={<Materials />} />
       </Route>
       <Route path="student" element={<ProtectedRoute role="STUDENT" />}>
         <Route index element={<Timetable />} />
+        <Route path="results" element={<Results />} />
         <Route path="materials" element={<Materials />} />
       </Route>
       <Route path="parent" element={<ProtectedRoute role="PARENT" />}>
         <Route index element={<Timetable />} />
+        <Route path="results" element={<Results />} />
       </Route>
     </Routes>
   )
