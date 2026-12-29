@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import * as materialApi from '@/api/materialApi'
 import * as questionApi from '@/api/questionApi'
@@ -21,7 +22,7 @@ beforeEach(() => {
   questionApi.findMyQuestions.mockResolvedValue(page())
 })
 
-const open = (element) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{element}</QueryClientProvider>)
+const open = (element) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{element}</MemoryRouter></QueryClientProvider>)
 
 test('a student asks, and keeps the question when the AI does not answer', async () => {
   questionApi.ask.mockRejectedValueOnce({ code: 'AI_TEST_OPEN' }).mockResolvedValue(item(1))
