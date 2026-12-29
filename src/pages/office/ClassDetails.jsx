@@ -10,7 +10,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useClass } from '@/hooks/useClasses'
 import { formatDate, formatMoney } from '@/lib/format'
+import ClassExams from '@/pages/shared/ClassExams'
 import ClassMaterials from '@/pages/shared/ClassMaterials'
+import { HOME } from '@/routes/navigation'
 import ClassDialog from './ClassDialog'
 import ClassStudents from './ClassStudents'
 import ClassTimes from './ClassTimes'
@@ -65,6 +67,7 @@ export default function ClassDetails() {
         </dl>
         <ClassTimes tuitionClass={tuitionClass} />
         <ClassStudents tuitionClass={tuitionClass} />
+        <ClassExams classId={tuitionClass.id} base={HOME[user.role]} />
         <ClassMaterials classId={tuitionClass.id} canManage={user.role === 'OWNER'} />
       </div>
       {editing && <ClassDialog tuitionClass={tuitionClass} onClose={() => setEditing(false)} />}

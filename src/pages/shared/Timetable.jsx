@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import ChildPicker from '@/components/common/ChildPicker'
 import EmptyState from '@/components/common/EmptyState'
 import ErrorState from '@/components/common/ErrorState'
 import PageHeader from '@/components/common/PageHeader'
@@ -13,7 +14,9 @@ import { useChildren, useWeek } from '@/hooks/useTimetable'
 import { formatDate, formatLocal } from '@/lib/format'
 import { addDays, canChange, entriesOn, timeRange, weekday, weekStart } from '@/lib/timetable'
 import { cn } from '@/lib/utils'
+import { HOME } from '@/routes/navigation'
 import { today } from '@/validation/studentSchemas'
+import LatestResults from './LatestResults'
 import SessionDialog from './SessionDialog'
 
 /** A class on one day. One that was moved to another day is also shown, crossed out, on its old day. */
@@ -109,15 +112,8 @@ export default function Timetable() {
   return (
     <>
       <PageHeader title={t('welcome.title', { name: user.fullName })} description={t(isTeacher ? 'timetable.teacherText' : 'timetable.text')} />
-      {children.data?.length > 1 && (
-        <div role="group" aria-label={t('timetable.child')} className="mb-4 flex flex-wrap gap-2">
-          {children.data.map((child) => (
-            <Button key={child.id} size="sm" variant={child.id === studentId ? 'default' : 'outline'} aria-pressed={child.id === studentId} onClick={() => setChildId(child.id)}>
-              {child.fullName}
-            </Button>
-          ))}
-        </div>
-      )}
+      <ChildPicker childList={children.data} value={studentId} onChange={setChildId} />
+      {(user.role === 'STUDENT' || studentId !== undefined) && <LatestResults key={studentId} studentId={studentId} to={`${HOME[user.role]}/results`} />}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Button variant="outline" size="icon" aria-label={t('timetable.previousWeek')} onClick={() => setFrom(addDays(from, -7))}>
           <ChevronLeft />

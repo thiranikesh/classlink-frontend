@@ -76,6 +76,20 @@ test('the list links to the class page, and the class page links back', async ()
   expect(await screen.findByRole('heading', { level: 1, name: 'Classes' })).toBeInTheDocument()
 })
 
+test('a class is edited from the list, which shows its hall', async () => {
+  classApi.updateClass.mockResolvedValue(MATHS)
+  open('/office/classes')
+  const row = within((await screen.findByText('Maths 10')).closest('tr'))
+  expect(row.getAllByText('Hall A').length).toBeGreaterThan(0)
+  await userEvent.click(row.getByRole('button', { name: 'Edit Maths 10' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  fireEvent.change(dialog.getByLabelText('Class name'), { target: { value: 'Maths 10 A' } })
+  await userEvent.click(dialog.getByRole('button', { name: 'Save changes' }))
+  await waitFor(() => expect(classApi.updateClass).toHaveBeenCalled())
+  expect(classApi.updateClass.mock.calls[0][0]).toMatchObject({ id: 7, version: 1, name: 'Maths 10 A', monthlyFee: 2500.5, status: 'ACTIVE' })
+  expect(await screen.findByRole('heading', { level: 1, name: 'Classes' })).toBeInTheDocument()
+})
+
 test('a hall clash names the other class', async () => {
   classApi.changeSlot.mockRejectedValue(refusal('HALL_BUSY', CLASH))
   open('/office/classes/7')

@@ -42,4 +42,5 @@ export const cancelSessionSchema = Yup.object({ reason })
 export const moveSessionSchema = Yup.object({ date: fromToday, ...time, reason })
 
 export const enrolSchema = Yup.object({ student: Yup.object().nullable().required('validation.chooseStudent'), startDate: fromToday })
+export const joinSchema = Yup.object({ classId: chosen, startDate: fromToday })
 export const stopSchema = Yup.object({ from: fromToday })

@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -14,6 +14,7 @@ const home = (to) => ({ to, label: 'nav.home', icon: LayoutDashboard, end: true 
 /** Their first page is the timetable. */
 const timetable = (to) => ({ to, label: 'nav.timetable', icon: CalendarDays, end: true })
 const materials = (to) => ({ to, label: 'nav.materials', icon: FolderOpen })
+const results = (to) => ({ to, label: 'nav.results', icon: ClipboardList })
 
 export const NAVIGATION = {
   PLATFORM_ADMIN: [{ to: '/platform/institutes', label: 'nav.institutes', icon: Building2 }],
@@ -33,9 +34,9 @@ export const NAVIGATION = {
     { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
-  TEACHER: [timetable('/teacher'), materials('/teacher/materials')],
-  STUDENT: [timetable('/student'), materials('/student/materials')],
-  PARENT: [timetable('/parent')],
+  TEACHER: [timetable('/teacher'), { to: '/teacher/exams', label: 'nav.exams', icon: ClipboardList }, materials('/teacher/materials')],
+  STUDENT: [timetable('/student'), results('/student/results'), materials('/student/materials')],
+  PARENT: [timetable('/parent'), results('/parent/results')],
 }
 
 /** Where to log in again. On an institute's own address the path needs no code. */

@@ -33,7 +33,7 @@ export default function ClassPicker() {
                 <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={isChosen(item)} disabled={full && !isChosen(item)} onChange={() => toggle(item)} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{item.name}</span>
-                  <span className="block text-xs text-muted-foreground">{[item.teacherName, ...item.slots.map((slot) => slotText(slot, t))].join(' · ')}</span>
+                  <span className="block text-xs text-muted-foreground">{[item.teacherName, ...item.slots.map((slot) => `${slotText(slot, t)} (${slot.hallName})`)].join(' · ')}</span>
                 </span>
                 <span className="text-right tabular-nums">
                   {formatMoney(item.monthlyFee)}

@@ -14,14 +14,24 @@ import { useDebounced } from '@/hooks/useDebounced'
 import { formatMoney } from '@/lib/format'
 import ClassDialog from './ClassDialog'
 import { GRADES } from './grades'
-import { slotText } from '@/lib/timetable'
+import { hallNames, slotText } from '@/lib/timetable'
+
+function ClassTime({ slot }) {
+  const { t } = useTranslation()
+  return (
+    <div className="[&+&]:mt-1.5">
+      <p>{slotText(slot, t)}</p>
+      <p className="text-xs text-muted-foreground">{slot.hallName}</p>
+    </div>
+  )
+}
 
 export default function Classes() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [filters, setFilters] = useState({ search: '', grade: null, status: null })
   const [page, setPage] = useState(0)
-  const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(null)
   const search = useDebounced(filters.search)
   const query = useClasses({
     page,
@@ -46,15 +56,16 @@ export default function Classes() {
           <p className="text-xs text-muted-foreground">
             {item.subject} · {t('students.gradeNumber', { grade: item.grade })}
           </p>
+          <p className="text-xs text-muted-foreground lg:hidden">{hallNames(item.slots) || t('classes.noHall')}</p>
         </>
       ),
     },
     { key: 'teacher', header: t('fields.teacher'), className: 'hidden md:table-cell', cell: (item) => item.teacherName },
     {
       key: 'times',
-      header: t('classes.weeklyTimes'),
+      header: t('classes.timesAndHall'),
       className: 'hidden lg:table-cell',
-      cell: (item) => (item.slots.length ? item.slots.map((slot) => <p key={slot.id}>{slotText(slot, t)}</p>) : '–'),
+      cell: (item) => (item.slots.length ? item.slots.map((slot) => <ClassTime key={slot.id} slot={slot} />) : '–'),
     },
     { key: 'fee', header: t('fields.monthlyFee'), className: 'hidden sm:table-cell', cell: (item) => <span className="tabular-nums">{formatMoney(item.monthlyFee)}</span> },
     {
@@ -67,10 +78,20 @@ export default function Classes() {
         </>
       ),
     },
-    { key: 'status', header: t('fields.status'), cell: (item) => <StatusBadge status={item.status} /> },
+    { key: 'status', header: t('fields.status'), className: 'hidden sm:table-cell', cell: (item) => <StatusBadge status={item.status} /> },
+    {
+      key: 'edit',
+      header: <span className="sr-only">{t('common.edit')}</span>,
+      className: 'text-right',
+      cell: (item) => (
+        <Button variant="outline" size="sm" onClick={() => setEditing(item)} aria-label={t('classes.editOne', { name: item.name })}>
+          {t('common.edit')}
+        </Button>
+      ),
+    },
   ]
   const add = (
-    <Button onClick={() => setAdding(true)}>
+    <Button onClick={() => setEditing({})}>
       <Plus aria-hidden />
       {t('classes.add')}
     </Button>
@@ -114,7 +135,7 @@ export default function Classes() {
           }
         />
       </section>
-      {adding && <ClassDialog tuitionClass={{}} onSaved={(saved) => navigate(String(saved.id))} onClose={() => setAdding(false)} />}
+      {editing && <ClassDialog tuitionClass={editing} onSaved={editing.id ? undefined : (saved) => navigate(String(saved.id))} onClose={() => setEditing(null)} />}
     </>
   )
 }

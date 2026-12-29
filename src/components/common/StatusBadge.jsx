@@ -3,7 +3,9 @@ import { cn } from '@/lib/utils'
 
 const TONES = {
   ACTIVE: 'border-success/30 bg-success/10 text-success',
+  PUBLISHED: 'border-success/30 bg-success/10 text-success',
   PENDING: 'border-warning/30 bg-warning/10 text-warning',
+  DRAFT: 'border-warning/30 bg-warning/10 text-warning',
   MOVED: 'border-warning/30 bg-warning/10 text-warning',
   CANCELLED: 'border-destructive/30 bg-destructive/10 text-destructive',
   SUSPENDED: 'border-destructive/30 bg-destructive/10 text-destructive',

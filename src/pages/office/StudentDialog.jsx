@@ -16,6 +16,7 @@ import ClassPicker from './ClassPicker'
 import { classesOfGrade, GRADES } from './grades'
 import { LOGIN_LANGUAGES } from './loginLanguages'
 import ParentFields from './ParentFields'
+import StudentClasses from './StudentClasses'
 
 const MAX_PARENTS = 4
 const NOT_GIVEN = 'NOT_GIVEN'
@@ -62,7 +63,8 @@ function toRequest({ gender, grade, mobile, parents, primaryParent, ...values })
   }
 }
 
-export default function StudentDialog({ student, onClose }) {
+/** The classes are given apart from the student, because they change while the form is open. */
+export default function StudentDialog({ student, classes = [], onClose }) {
   const { t, i18n } = useTranslation()
   const language = i18n.language.toUpperCase()
   const { mutateAsync: save } = useSaveStudent()
@@ -111,6 +113,8 @@ export default function StudentDialog({ student, onClose }) {
           <DialogTitle>{t(isNew ? 'students.add' : 'students.edit')}</DialogTitle>
           <DialogDescription>{isNew ? t('students.addText') : student.studentNo}</DialogDescription>
         </DialogHeader>
+        {/* Outside the form, because its own dialogs have forms too. */}
+        {!isNew && <StudentClasses student={student} classes={classes} />}
         <Formik initialValues={initialValues(student, language)} validationSchema={isNew ? studentSchema : studentUpdateSchema} onSubmit={submit}>
           {({ values, isSubmitting, status, setFieldValue }) => (
             <Form noValidate className="space-y-6">

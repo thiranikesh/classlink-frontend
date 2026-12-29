@@ -1,10 +1,10 @@
-import { MessageSquareText } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import FormDialog from '@/components/common/FormDialog'
 import FormField from '@/components/common/FormField'
 import Notice from '@/components/common/Notice'
+import SmsPreview from '@/components/common/SmsPreview'
 import { useAllHalls } from '@/hooks/useClasses'
 import { useChangeSession, usePreviewChange } from '@/hooks/useTimetable'
 import { showFormError } from '@/lib/errors'
@@ -12,19 +12,6 @@ import { formatLocal } from '@/lib/format'
 import { lastSessionDay } from '@/lib/timetable'
 import { cancelSessionSchema, moveSessionSchema } from '@/validation/classSchemas'
 import { today } from '@/validation/studentSchemas'
-
-function SmsPreview({ notice }) {
-  const { t } = useTranslation()
-  return (
-    <div role="status" className="rounded-lg border bg-accent px-3.5 py-3 text-sm">
-      <p className="flex items-center gap-2 font-medium">
-        <MessageSquareText className="size-4 text-primary" aria-hidden />
-        {notice.messages ? t('sessions.smsCount', { messages: notice.messages, parts: notice.parts }) : t('sessions.noSms')}
-      </p>
-      {notice.text && <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{notice.text}</p>}
-    </div>
-  )
-}
 
 function MoveFields({ session, hallId }) {
   const { t } = useTranslation()
@@ -107,7 +94,7 @@ export default function SessionDialog({ session, action, onClose }) {
           {isMove && <MoveFields session={session} hallId={values.hallId} />}
           <FormField name="reason" label={t('fields.reason')} hint={t('sessions.reasonHint')} maxLength={100} />
           {!isMove && <Notice>{t('sessions.cancelWarning')}</Notice>}
-          {isChecked(values) && <SmsPreview notice={checked.notice} />}
+          {isChecked(values) && <SmsPreview notice={checked.notice} emptyText={t('sessions.noSms')} />}
         </>
       )}
     </FormDialog>

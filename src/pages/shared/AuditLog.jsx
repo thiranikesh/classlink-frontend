@@ -14,7 +14,7 @@ import { formatDate, formatDateTime, formatLocal, formatMoney, formatPhone } fro
 const ACTIONS = [
   'SETTINGS_CHANGED', 'ACCOUNT_CREATED', 'ACCOUNT_DEACTIVATED', 'ACCOUNT_REACTIVATED', 'ACCOUNT_ROLE_CHANGED',
   'CLASS_FEE_CHANGED', 'ENROLMENT_STARTED', 'ENROLMENT_ENDED',
-  'SESSION_CANCELLED', 'SESSION_MOVED',
+  'SESSION_CANCELLED', 'SESSION_MOVED', 'PUBLISHED_MARK_CHANGED',
   'INSTITUTE_APPROVED', 'INSTITUTE_SUSPENDED', 'INSTITUTE_REACTIVATED', 'INSTITUTE_LIMITS_CHANGED',
 ]
 
@@ -22,7 +22,7 @@ const FORMATS = {
   contactPhone: formatPhone, mobile: formatPhone, monthlyFee: formatMoney,
   startDate: formatDate, endDate: formatDate, startsAt: formatLocal, endsAt: formatLocal,
 }
-const VALUE_TEXTS = { role: 'roles', status: 'status', joinFeeRule: 'settings.joinFeeRules', logo: 'audit.logo' }
+const VALUE_TEXTS = { role: 'roles', status: 'status', joinFeeRule: 'settings.joinFeeRules', logo: 'audit.logo', marks: 'audit.marks' }
 
 function valueText(name, value, t) {
   if (value === null || value === undefined || value === '') return '–'

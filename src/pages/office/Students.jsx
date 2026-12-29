@@ -12,6 +12,7 @@ import { useOpenClasses } from '@/hooks/useClasses'
 import { useDebounced } from '@/hooks/useDebounced'
 import { useStudents } from '@/hooks/useStudents'
 import { formatPhone } from '@/lib/format'
+import { hallNames } from '@/lib/timetable'
 import { GRADES } from './grades'
 import StudentDialog from './StudentDialog'
 
@@ -19,6 +20,16 @@ import StudentDialog from './StudentDialog'
 function NoPassword({ person }) {
   const { t } = useTranslation()
   return person.passwordSet ? null : <p className="mt-1 text-xs text-muted-foreground">{t('status.NOT_JOINED')}</p>
+}
+
+function ClassHalls({ student }) {
+  const { t } = useTranslation()
+  return student.classes?.map((item) => (
+    <div key={item.enrolmentId} className="text-xs [&+&]:mt-1.5 md:text-sm">
+      <p>{item.className}</p>
+      <p className="text-xs text-muted-foreground">{hallNames(item.slots) || t('classes.noHall')}</p>
+    </div>
+  ))
 }
 
 export default function Students() {
@@ -44,18 +55,29 @@ export default function Students() {
     {
       key: 'name',
       header: t('students.student'),
+      className: 'whitespace-normal',
       cell: (student) => (
         <>
           <p className="font-medium">{student.fullName}</p>
           <p className="text-xs text-muted-foreground tabular-nums">{student.studentNo}</p>
+          <div className="mt-1 md:hidden">
+            <ClassHalls student={student} />
+          </div>
         </>
       ),
     },
-    { key: 'grade', header: t('fields.grade'), cell: (student) => t('students.gradeNumber', { grade: student.grade }) },
-    { key: 'school', header: t('fields.school'), className: 'hidden md:table-cell', cell: (student) => student.school },
+    { key: 'grade', header: t('fields.grade'), className: 'hidden sm:table-cell', cell: (student) => t('students.gradeNumber', { grade: student.grade }) },
+    {
+      key: 'classes',
+      header: t('students.classesAndHalls'),
+      className: 'hidden whitespace-normal md:table-cell',
+      cell: (student) => (student.classes?.length ? <ClassHalls student={student} /> : '–'),
+    },
+    { key: 'school', header: t('fields.school'), className: 'hidden xl:table-cell', cell: (student) => student.school },
     {
       key: 'contact',
       header: t('students.contact'),
+      className: 'hidden sm:table-cell',
       cell: (student) => {
         const parent = student.parents.find((person) => person.primary)
         return parent ? (
@@ -72,6 +94,7 @@ export default function Students() {
     {
       key: 'status',
       header: t('fields.status'),
+      className: 'hidden sm:table-cell',
       cell: (student) => (
         <>
           <StatusBadge status={student.status} />
@@ -142,7 +165,7 @@ export default function Students() {
           }
         />
       </section>
-      {editing && <StudentDialog student={editing} onClose={() => setEditing(null)} />}
+      {editing && <StudentDialog student={editing} classes={query.data?.items.find(({ id }) => id === editing.id)?.classes ?? editing.classes} onClose={() => setEditing(null)} />}
     </>
   )
 }

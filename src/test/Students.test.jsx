@@ -44,6 +44,34 @@ test('editing a student keeps their parents and version', async () => {
   })
 })
 
+test('the hall of each class is shown, and classes change while editing', async () => {
+  const slots = [{ id: 1, dayOfWeek: 2, startTime: '16:00:00', endTime: '18:00:00', hallName: 'Hall A' }]
+  const inClass = { ...NIMAL, classes: [{ enrolmentId: 11, classId: 1, className: 'Maths 10', startDate: '2026-02-01', endDate: null, slots }] }
+  studentApi.findStudents.mockResolvedValue({ items: [inClass], page: 0, totalPages: 1 })
+  classApi.enrol.mockResolvedValue({})
+  classApi.endEnrolment.mockResolvedValue({})
+  await userEvent.type(await screen.findByRole('searchbox'), 'Nimal')
+  // Once in the row for phones and once in its own column.
+  expect(await screen.findAllByText('Hall A')).toHaveLength(2)
+  await userEvent.click(screen.getByRole('button', { name: 'Edit Nimal Perera' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText('Hall A')).toBeInTheDocument()
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Add to a class' }))
+  const join = within(await screen.findByRole('dialog', { name: 'Add to a class' }))
+  await waitFor(() => expect([...document.querySelectorAll('select[name="classId"] option')].map((option) => option.textContent)).toContain('Science 10'))
+  expect(document.querySelector('select[name="classId"]')).not.toHaveTextContent('Maths 10')
+  fireEvent.change(document.querySelector('select[name="classId"]'), { target: { value: '2' } })
+  await userEvent.click(join.getByRole('button', { name: 'Add to a class' }))
+  await waitFor(() => expect(classApi.enrol.mock.calls[0]?.[0]).toMatchObject({ classId: 2, studentId: 5, allowOverlap: false }))
+
+  await userEvent.click(await dialog.findByRole('button', { name: 'Remove from Maths 10' }))
+  const leave = within(await screen.findByRole('dialog', { name: 'Remove from class' }))
+  await userEvent.click(leave.getByRole('button', { name: 'Remove from class' }))
+  await waitFor(() => expect(classApi.endEnrolment.mock.calls[0]?.[0]).toMatchObject({ classId: 1, enrolmentId: 11 }))
+  expect(studentApi.updateStudent).not.toHaveBeenCalled()
+})
+
 test('the form is checked, and a known mobile offers the registered parent', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Add student' }))
   const dialog = within(screen.getByRole('dialog'))
