@@ -282,6 +282,7 @@
     },
     "loginTitle": "Log in to your institute",
     "loginText": "Enter the code your institute gave you.",
+    "loginFor": "For staff, teachers, students and parents.",
     "applyTitle": "Own an institute?",
     "applyText": "Apply for your own space.",
     "apply": "Apply now"
