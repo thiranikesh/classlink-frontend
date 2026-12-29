@@ -6,7 +6,7 @@ import { useOpenClasses } from '@/hooks/useClasses'
 import { formatMoney } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { classesOfGrade } from './grades'
-import { slotText } from './timetable'
+import { slotText } from '@/lib/timetable'
 
 /** Chooses classes while a student is registered, and shows what they cost together (STU-5). */
 export default function ClassPicker() {

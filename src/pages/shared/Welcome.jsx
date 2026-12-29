@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useSmsUsage } from '@/hooks/useSmsUsage'
 import { NAVIGATION } from '@/routes/navigation'
 
-/** The first page after login, until each role gets its own dashboard. */
+/** The first page of the owner and office, until they get a dashboard. */
 export default function Welcome() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -16,7 +16,7 @@ export default function Welcome() {
 
   return (
     <>
-      <PageHeader title={t('welcome.title', { name: user.fullName })} description={t(links.length ? 'welcome.text' : 'welcome.nothingYet')} />
+      <PageHeader title={t('welcome.title', { name: user.fullName })} description={t('welcome.text')} />
       <SmsUsageNotice usage={smsUsage} />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {links.map(({ to, label, icon: Icon }) => (

@@ -38,7 +38,8 @@
     "auditLog": "Change history",
     "settings": "Settings",
     "classes": "Classes",
-    "halls": "Halls"
+    "halls": "Halls",
+    "timetable": "Timetable"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -54,7 +55,9 @@
     "SUSPENDED": "Suspended",
     "REJECTED": "Not approved",
     "INACTIVE": "Inactive",
-    "NOT_JOINED": "Password not set"
+    "NOT_JOINED": "Password not set",
+    "MOVED": "Moved",
+    "CANCELLED": "Cancelled"
   },
   "fields": {
     "instituteCode": "Institute code",
@@ -98,7 +101,9 @@
     "monthlyFee": "Monthly fee",
     "startDate": "Start date",
     "endDate": "Left on",
-    "hall": "Hall"
+    "hall": "Hall",
+    "startsAt": "Starts",
+    "endsAt": "Ends"
   },
   "validation": {
     "required": "Fill in this field",
@@ -176,7 +181,14 @@
     "ALREADY_ENROLLED": "The student is already in {{className}}.",
     "TIMETABLE_OVERLAP": "This overlaps {{className}} on {{day}}, {{start}} to {{end}}. You can still add the student.",
     "ENROLMENT_NOT_FOUND": "This student is not in the class.",
-    "ENROLMENT_ENDED": "The student already leaves this class before that date."
+    "ENROLMENT_ENDED": "The student already leaves this class before that date.",
+    "SESSION_NOT_FOUND": "This class date was not found.",
+    "SESSION_CANCELLED": "This class is already cancelled.",
+    "SESSION_OVER": "This class is already over.",
+    "SESSION_STARTED": "This class has already started, so it cannot be moved.",
+    "TIME_IN_PAST": "Choose a time that is still ahead.",
+    "DATE_TOO_FAR": "Choose a date up to the end of next month.",
+    "NOTHING_CHANGED": "Choose a different date, time or hall."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -246,8 +258,7 @@
   },
   "welcome": {
     "title": "Welcome, {{name}}",
-    "text": "Choose where to start.",
-    "nothingYet": "Your account is ready. Your classes will appear here once the institute adds them."
+    "text": "Choose where to start."
   },
   "staff": {
     "text": "Teachers and office staff who can log in to your institute.",
@@ -402,7 +413,37 @@
     "endEnrolment": "Remove from class",
     "endEnrolmentOf": "Remove {{name}} from class",
     "endEnrolmentText": "{{name}} leaves the class on the date you choose. The record is kept.",
-    "enrolmentEnded": "The student will leave on that date"
+    "enrolmentEnded": "The student will leave on that date",
+    "smsNote": "Students in this class and their parents get an SMS about this."
+  },
+  "sessions": {
+    "move": "Move class",
+    "cancel": "Cancel class",
+    "change": "Change {{name}}, {{time}}",
+    "confirm": {
+      "move": "Move and send SMS",
+      "cancel": "Cancel class and send SMS"
+    },
+    "moved": "Class moved",
+    "cancelled": "Class cancelled",
+    "cancelWarning": "A cancelled class cannot be brought back.",
+    "reasonHint": "Shown in the SMS, so keep it short.",
+    "smsCount": "{{messages}} messages will be sent ({{parts}} SMS)",
+    "noSms": "Nobody is in this class yet, so no SMS is sent.",
+    "movedTo": "Now {{date}}, {{hall}}",
+    "movedFrom": "Was {{date}}, {{hall}}",
+    "reason": "Reason: {{reason}}"
+  },
+  "timetable": {
+    "text": "Classes for the week.",
+    "teacherText": "Your classes for the week. You can move or cancel them here.",
+    "child": "Child",
+    "noChildren": "No children are linked to this account",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "empty": "No classes this week",
+    "emptyText": "Look at another week, or ask the institute."
   },
   "settings": {
     "text": "These apply to your whole institute.",
@@ -452,7 +493,9 @@
       "INSTITUTE_LIMITS_CHANGED": "Monthly limits changed",
       "CLASS_FEE_CHANGED": "Class fee changed",
       "ENROLMENT_STARTED": "Student joined a class",
-      "ENROLMENT_ENDED": "Student left a class"
+      "ENROLMENT_ENDED": "Student left a class",
+      "SESSION_CANCELLED": "Class cancelled",
+      "SESSION_MOVED": "Class moved"
     },
     "logo": {
       "UPDATED": "Changed",

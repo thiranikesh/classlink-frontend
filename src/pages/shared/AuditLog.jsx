@@ -9,15 +9,19 @@ import SearchInput from '@/components/common/SearchInput'
 import { Input } from '@/components/ui/input'
 import { useAuditLog } from '@/hooks/useAuditLog'
 import { useDebounced } from '@/hooks/useDebounced'
-import { formatDate, formatDateTime, formatMoney, formatPhone } from '@/lib/format'
+import { formatDate, formatDateTime, formatLocal, formatMoney, formatPhone } from '@/lib/format'
 
 const ACTIONS = [
   'SETTINGS_CHANGED', 'ACCOUNT_CREATED', 'ACCOUNT_DEACTIVATED', 'ACCOUNT_REACTIVATED', 'ACCOUNT_ROLE_CHANGED',
   'CLASS_FEE_CHANGED', 'ENROLMENT_STARTED', 'ENROLMENT_ENDED',
+  'SESSION_CANCELLED', 'SESSION_MOVED',
   'INSTITUTE_APPROVED', 'INSTITUTE_SUSPENDED', 'INSTITUTE_REACTIVATED', 'INSTITUTE_LIMITS_CHANGED',
 ]
 
-const FORMATS = { contactPhone: formatPhone, mobile: formatPhone, monthlyFee: formatMoney, startDate: formatDate, endDate: formatDate }
+const FORMATS = {
+  contactPhone: formatPhone, mobile: formatPhone, monthlyFee: formatMoney,
+  startDate: formatDate, endDate: formatDate, startsAt: formatLocal, endsAt: formatLocal,
+}
 const VALUE_TEXTS = { role: 'roles', status: 'status', joinFeeRule: 'settings.joinFeeRules', logo: 'audit.logo' }
 
 function valueText(name, value, t) {

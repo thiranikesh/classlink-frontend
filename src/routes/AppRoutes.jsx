@@ -20,6 +20,7 @@ const Students = lazy(() => import('@/pages/office/Students'))
 const Settings = lazy(() => import('@/pages/owner/Settings'))
 const Staff = lazy(() => import('@/pages/owner/Staff'))
 const Institutes = lazy(() => import('@/pages/platform/Institutes'))
+const Timetable = lazy(() => import('@/pages/shared/Timetable'))
 const AuditLog = lazy(() => import('@/pages/shared/AuditLog'))
 
 export default function AppRoutes() {
@@ -68,13 +69,13 @@ export default function AppRoutes() {
         <Route path="audit-log" element={<AuditLog />} />
       </Route>
       <Route path="teacher" element={<ProtectedRoute role="TEACHER" />}>
-        <Route index element={<Welcome />} />
+        <Route index element={<Timetable />} />
       </Route>
       <Route path="student" element={<ProtectedRoute role="STUDENT" />}>
-        <Route index element={<Welcome />} />
+        <Route index element={<Timetable />} />
       </Route>
       <Route path="parent" element={<ProtectedRoute role="PARENT" />}>
-        <Route index element={<Welcome />} />
+        <Route index element={<Timetable />} />
       </Route>
     </Routes>
   )

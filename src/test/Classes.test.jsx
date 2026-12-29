@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import * as classApi from '@/api/classApi'
+import * as sessionApi from '@/api/sessionApi'
 import * as staffApi from '@/api/staffApi'
 import * as studentApi from '@/api/studentApi'
 import '@/lib/i18n'
@@ -12,6 +13,7 @@ import Classes from '@/pages/office/Classes'
 import { today } from '@/validation/studentSchemas'
 
 vi.mock('@/api/classApi')
+vi.mock('@/api/sessionApi')
 vi.mock('@/api/staffApi')
 vi.mock('@/api/studentApi')
 
@@ -19,6 +21,9 @@ const SLOT = { id: 3, dayOfWeek: 2, startTime: '16:00:00', endTime: '18:00:00', 
 const MATHS = {
   id: 7, version: 1, name: 'Maths 10', subject: 'Mathematics', grade: 10, medium: 'ENGLISH', teacherId: 2, teacherName: 'Sunil Silva',
   monthlyFee: 2500.5, capacity: 30, enrolled: 1, startDate: '2026-01-05', status: 'ACTIVE', slots: [SLOT],
+}
+const SESSION = {
+  id: 1, version: 0, classId: 7, className: 'Maths 10', capacity: 30, startsAt: '2099-12-29T16:00:00', endsAt: '2099-12-29T18:00:00', hallId: 4, hallName: 'Hall A', status: 'SCHEDULED',
 }
 const page = (...items) => ({ items, page: 0, totalPages: 1 })
 const refusal = (code, details) => Object.assign(new Error(code), { isApiError: true, status: 409, code, details })
@@ -29,7 +34,7 @@ beforeEach(() => {
   classApi.findClasses.mockResolvedValue(page(MATHS))
   classApi.getClass.mockResolvedValue(MATHS)
   classApi.findHalls.mockResolvedValue(page({ id: 4, version: 0, name: 'Hall A', capacity: 20 }))
-  classApi.findSessions.mockResolvedValue(page({ id: 1, startsAt: '2026-12-29T16:00:00', endsAt: '2026-12-29T18:00:00', hallName: 'Hall A', status: 'SCHEDULED' }))
+  classApi.findSessions.mockResolvedValue(page(SESSION))
   classApi.findEnrolments.mockResolvedValue(page({ id: 11, studentId: 5, studentNo: 'ABC-00001', studentName: 'Nimal Perera', grade: 10, startDate: '2026-02-01', endDate: null }))
   staffApi.findStaff.mockResolvedValue(page({ id: 2, fullName: 'Sunil Silva', status: 'ACTIVE' }))
   studentApi.findStudents.mockResolvedValue(page({ id: 6, studentNo: 'ABC-00002', fullName: 'Amara Dias', grade: 10 }))
@@ -55,7 +60,7 @@ test('the list links to the class page, and the class page links back', async ()
   expect(row.getByText('Tuesday, 4:00 pm – 6:00 pm')).toBeInTheDocument()
   await userEvent.click(row.getByRole('link', { name: 'Maths 10' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Maths 10' })).toBeInTheDocument()
-  expect(await screen.findByText('29 Dec 2026')).toBeInTheDocument()
+  expect(await screen.findByText('29 Dec 2099')).toBeInTheDocument()
   expect(await screen.findByText('Nimal Perera')).toBeInTheDocument()
   expect(screen.getByText('Hall A has 20 seats, but this class allows 30 students.')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: 'Classes' }))
@@ -110,6 +115,27 @@ test('closing a class warns first and keeps its other details', async () => {
   await userEvent.click(dialog.getByRole('button', { name: 'Save changes' }))
   await waitFor(() => expect(classApi.updateClass).toHaveBeenCalled())
   expect(classApi.updateClass.mock.calls[0][0]).toMatchObject({ id: 7, version: 1, status: 'INACTIVE', teacherId: 2, monthlyFee: 2500.5, grade: 10 })
+})
+
+test('cancelling shows the SMS first, and a new reason needs a new look', async () => {
+  sessionApi.previewChange.mockResolvedValue({ messages: 3, parts: 5, text: 'Maths 10 is cancelled' })
+  sessionApi.changeSession.mockResolvedValue({ ...SESSION, status: 'CANCELLED' })
+  open('/office/classes/7')
+  await userEvent.click(await screen.findByRole('button', { name: 'Change Maths 10, 29 Dec 2099, 4:00 pm' }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Cancel class' }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await userEvent.type(dialog.getByLabelText('Reason'), 'Ill')
+  await userEvent.click(dialog.getByRole('button', { name: 'Continue' }))
+  expect(await dialog.findByText('3 messages will be sent (5 SMS)')).toBeInTheDocument()
+  expect(dialog.getByText('Maths 10 is cancelled')).toBeInTheDocument()
+  expect(sessionApi.changeSession).not.toHaveBeenCalled()
+
+  await userEvent.type(dialog.getByLabelText('Reason'), 'ness')
+  expect(dialog.queryByText('Maths 10 is cancelled')).not.toBeInTheDocument()
+  await userEvent.click(dialog.getByRole('button', { name: 'Continue' }))
+  await userEvent.click(await dialog.findByRole('button', { name: 'Cancel class and send SMS' }))
+  await waitFor(() => expect(sessionApi.changeSession).toHaveBeenCalled())
+  expect(sessionApi.changeSession.mock.calls[0][0]).toEqual({ id: 1, version: 0, action: 'cancel', reason: 'Illness' })
 })
 
 test('a class that cannot be loaded shows why', async () => {

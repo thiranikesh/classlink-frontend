@@ -56,7 +56,7 @@ function useChange(mutationFn) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => Promise.all(['classes', 'halls', 'students'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+    onSuccess: () => Promise.all(['classes', 'halls', 'students', 'timetable'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
   })
 }
 

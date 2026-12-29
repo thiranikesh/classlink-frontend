@@ -6,7 +6,7 @@ import FormError from './FormError'
 import SubmitButton from './SubmitButton'
 
 /** A form in a dialog. The children and the submit label may be functions of the Formik state. */
-export default function FormDialog({ title, description, initialValues, schema, onSubmit, onClose, submitLabel, destructive, children }) {
+export default function FormDialog({ title, description, initialValues, schema, onSubmit, onClose, submitLabel, closeLabel, destructive, children }) {
   const { t } = useTranslation()
   const read = (part, form) => (typeof part === 'function' ? part(form) : part)
   return (
@@ -23,7 +23,7 @@ export default function FormDialog({ title, description, initialValues, schema, 
               <FormError message={form.status} />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>
-                  {t('common.cancel')}
+                  {closeLabel ?? t('common.cancel')}
                 </Button>
                 <SubmitButton busy={form.isSubmitting} variant={destructive ? 'destructive' : undefined}>
                   {read(submitLabel, form)}

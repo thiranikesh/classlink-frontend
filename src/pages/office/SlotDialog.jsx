@@ -7,7 +7,7 @@ import { useAllHalls, useSaveSlot } from '@/hooks/useClasses'
 import { showFormError } from '@/lib/errors'
 import { slotSchema } from '@/validation/classSchemas'
 import { today } from '@/validation/studentSchemas'
-import { DAYS } from './timetable'
+import { DAYS } from '@/lib/timetable'
 
 /** Adds a weekly time, or changes one from a chosen date on. */
 export default function SlotDialog({ tuitionClass, slot, onClose }) {
@@ -62,6 +62,7 @@ export default function SlotDialog({ tuitionClass, slot, onClose }) {
             {hall && hall.capacity < tuitionClass.capacity && (
               <Notice>{t('classes.hallTooSmall', { hall: hall.name, seats: hall.capacity, capacity: tuitionClass.capacity })}</Notice>
             )}
+            {tuitionClass.enrolled > 0 && <p className="text-sm text-muted-foreground">{t('classes.smsNote')}</p>}
             <FormField name="from" label={t('classes.appliesFrom')} type="date" min={earliest} />
           </>
         )
