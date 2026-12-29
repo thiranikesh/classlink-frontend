@@ -47,7 +47,8 @@
     "results": "Results",
     "tests": "Online tests",
     "ask": "Ask a question",
-    "questions": "Student questions"
+    "questions": "Student questions",
+    "progress": "Student progress"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -825,7 +826,8 @@
     },
     "editOne": "Edit {{title}}",
     "openEditText": "The class can already see this test. You can change it until the first student starts.",
-    "lockedText": "A student has started, so the questions cannot change. You can still change the closing time."
+    "lockedText": "A student has started, so the questions cannot change. You can still change the closing time.",
+    "studentAnswer": "Student's answer"
   },
   "print": {
     "title": "Print or save as PDF",
@@ -874,6 +876,50 @@
     "kinds": {
       "OFF_TOPIC": "This is not about the subject of this class. Try a question about the subject.",
       "PERSONAL": "The AI cannot help with this. Please talk to a parent, a teacher or another adult you trust. If you are in danger, ask for help now."
+    },
+    "onlyFrom": "Only questions from {{name}}",
+    "showAll": "Show all students"
+  },
+  "progress": {
+    "text": "See how your classes are doing and who may need help. Only published marks count.",
+    "students": "Students",
+    "needHelp": "May need help",
+    "classAverage": "Class average",
+    "participation": "Took part",
+    "participationText": "Exams and tests taken, not missed",
+    "chart": "Class average in each exam",
+    "noChart": "A chart appears here after two exams are published.",
+    "search": "Search by name or ID",
+    "sort": "Sort",
+    "noMatch": "No student found",
+    "noStudents": "No students in this class yet",
+    "noStudentsText": "Students appear here after the office enrols them.",
+    "average": "Average",
+    "latest": "Latest",
+    "missed": "Missed exams",
+    "taken": "Exams taken",
+    "up": "Going up",
+    "down": "Going down",
+    "steady": "About the same",
+    "rules": "A student may need help when their average is below 40%, their latest mark is 15 or more points below their earlier average, or they missed 2 of the last 3 exams. Only you see this.",
+    "mayNeedHelp": "This student may need help",
+    "results": "Exams and tests",
+    "mistakes": "Wrong answers in online tests",
+    "mistakesText": "The last 5 tests the student took. Open one to see what to explain again.",
+    "wrongCount": "{{wrong}} of {{all}} wrong or not answered",
+    "allRight": "All answers right",
+    "questionsAsked": "Questions to the AI",
+    "readQuestions": "Read them",
+    "sorts": {
+      "help": "May need help first",
+      "name": "Name",
+      "lowest": "Lowest average first",
+      "highest": "Highest average first"
+    },
+    "reasons": {
+      "LOW_AVERAGE": "Average is below 40%",
+      "FALLING": "Latest mark is {{points}} points below the earlier average",
+      "MISSED_EXAMS": "Missed 2 or more of the last 3 exams"
     }
   }
 }

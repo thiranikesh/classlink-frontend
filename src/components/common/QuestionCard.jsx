@@ -2,8 +2,8 @@ import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
-/** A question with its correct answer. In a review, it also has the student's choice, which is null when there was none. */
-export default function QuestionCard({ number, question, children }) {
+/** A question with its correct answer. In a review, it also has the student's choice, which is null when there was none. It says "your answer", unless it is for the teacher. */
+export default function QuestionCard({ number, question, forTeacher = false, children }) {
   const { t } = useTranslation()
   const { text, options, correctOption, marks, explanation, choice } = question
   return (
@@ -18,7 +18,7 @@ export default function QuestionCard({ number, question, children }) {
         {options.map((option, i) => {
           const isCorrect = i === correctOption
           const isWrongChoice = i === choice && !isCorrect
-          const note = isCorrect ? (choice === i ? 'yourCorrectAnswer' : 'correctAnswer') : isWrongChoice ? 'yourAnswer' : null
+          const note = isCorrect ? (choice === i ? 'yourCorrectAnswer' : 'correctAnswer') : isWrongChoice ? (forTeacher ? 'studentAnswer' : 'yourAnswer') : null
           const Icon = isCorrect ? Check : X
           return (
             <li key={i} className={cn('flex items-start gap-2 rounded-lg border px-3 py-2', isCorrect && 'border-success/30 bg-success/10', isWrongChoice && 'border-destructive/30 bg-destructive/5')}>
