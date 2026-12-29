@@ -55,6 +55,8 @@ client.interceptors.response.use(undefined, async (error) => {
     }
     return client({ ...config, retried: true })
   }
+  // When a file was asked for, the error arrives as a file too.
+  if (response?.data instanceof Blob) response.data = await response.data.text().then(JSON.parse).catch(() => null)
   throw toApiError(error)
 })
 

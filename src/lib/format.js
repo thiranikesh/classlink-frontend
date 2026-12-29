@@ -30,6 +30,12 @@ export function formatLocal(value) {
   return value ? `${formatDate(value.slice(0, 10))}, ${formatTime(value.slice(11))}` : ''
 }
 
+/** Shows 1572864 as 1.5 MB */
+export function formatFileSize(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
 /** Shows +94771234567 as 077 123 4567 */
 export function formatPhone(value) {
   const match = /^\+94(\d{2})(\d{3})(\d{4})$/.exec(value ?? '')
