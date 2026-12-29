@@ -4,15 +4,18 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import * as classApi from '@/api/classApi'
+import * as materialApi from '@/api/materialApi'
 import * as sessionApi from '@/api/sessionApi'
 import * as staffApi from '@/api/staffApi'
 import * as studentApi from '@/api/studentApi'
+import { AuthContext } from '@/context/AuthContext'
 import '@/lib/i18n'
 import ClassDetails from '@/pages/office/ClassDetails'
 import Classes from '@/pages/office/Classes'
 import { today } from '@/validation/studentSchemas'
 
 vi.mock('@/api/classApi')
+vi.mock('@/api/materialApi')
 vi.mock('@/api/sessionApi')
 vi.mock('@/api/staffApi')
 vi.mock('@/api/studentApi')
@@ -36,6 +39,7 @@ beforeEach(() => {
   classApi.findHalls.mockResolvedValue(page({ id: 4, version: 0, name: 'Hall A', capacity: 20 }))
   classApi.findSessions.mockResolvedValue(page(SESSION))
   classApi.findEnrolments.mockResolvedValue(page({ id: 11, studentId: 5, studentNo: 'ABC-00001', studentName: 'Nimal Perera', grade: 10, startDate: '2026-02-01', endDate: null }))
+  materialApi.findMaterials.mockResolvedValue(page())
   staffApi.findStaff.mockResolvedValue(page({ id: 2, fullName: 'Sunil Silva', status: 'ACTIVE' }))
   studentApi.findStudents.mockResolvedValue(page({ id: 6, studentNo: 'ABC-00002', fullName: 'Amara Dias', grade: 10 }))
 })
@@ -44,10 +48,12 @@ function open(path) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/office/classes" element={<Classes />} />
-          <Route path="/office/classes/:id" element={<ClassDetails />} />
-        </Routes>
+        <AuthContext value={{ user: { role: 'OFFICE' } }}>
+          <Routes>
+            <Route path="/office/classes" element={<Classes />} />
+            <Route path="/office/classes/:id" element={<ClassDetails />} />
+          </Routes>
+        </AuthContext>
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -62,6 +68,9 @@ test('the list links to the class page, and the class page links back', async ()
   expect(await screen.findByRole('heading', { level: 1, name: 'Maths 10' })).toBeInTheDocument()
   expect(await screen.findByText('29 Dec 2099')).toBeInTheDocument()
   expect(await screen.findByText('Nimal Perera')).toBeInTheDocument()
+  expect(await screen.findByText('No materials yet')).toBeInTheDocument()
+  // The office may look at materials, but only the owner and the teacher add them.
+  expect(screen.queryByRole('button', { name: 'Add material' })).not.toBeInTheDocument()
   expect(screen.getByText('Hall A has 20 seats, but this class allows 30 students.')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('link', { name: 'Classes' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Classes' })).toBeInTheDocument()
