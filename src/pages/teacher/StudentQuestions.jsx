@@ -1,6 +1,7 @@
 import { BookOpen, MessageCircleQuestion, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import AnswerCard from '@/components/common/AnswerCard'
 import ClassSelect from '@/components/common/ClassSelect'
@@ -37,11 +38,12 @@ function CorrectionDialog({ item, onClose }) {
   )
 }
 
-function ClassQuestions({ classId }) {
+/** Give a student to see only theirs, as the link on the progress page does. */
+function ClassQuestions({ classId, studentId, onShowAll }) {
   const { t } = useTranslation()
   const [page, setPage] = useState(0)
   const [changing, setChanging] = useState(null)
-  const { data, error, refetch } = useClassQuestions({ classId, page })
+  const { data, error, refetch } = useClassQuestions({ classId, studentId, page })
   if (error && !data) return <ErrorState error={error} onRetry={refetch} />
   if (!data) return <Skeleton role="status" aria-label={t('common.loading')} className="h-64 rounded-2xl" />
   if (!data.items.length) {
@@ -53,6 +55,14 @@ function ClassQuestions({ classId }) {
   }
   return (
     <>
+      {studentId && (
+        <div className="mb-3 flex max-w-3xl flex-wrap items-center justify-between gap-2 text-sm">
+          <p>{t('questions.onlyFrom', { name: data.items[0].studentName })}</p>
+          <Button variant="outline" size="sm" onClick={onShowAll}>
+            {t('questions.showAll')}
+          </Button>
+        </div>
+      )}
       <ul className="max-w-3xl space-y-3">
         {data.items.map((item) => (
           <AnswerCard key={item.id} item={item}>
@@ -72,9 +82,13 @@ function ClassQuestions({ classId }) {
 /** What students of the teacher's classes asked the AI. Reported answers come first. */
 export default function StudentQuestions() {
   const { t } = useTranslation()
-  const [chosenId, setChosenId] = useState(null)
+  const [params, setParams] = useSearchParams()
   const { data: classes, error, refetch } = useMyClasses()
-  const selected = classes?.find(({ id }) => id === chosenId) ?? classes?.[0]
+  const selected = classes?.find(({ id }) => String(id) === params.get('class')) ?? classes?.[0]
+
+  const show = (id) => setParams({ class: id }, { replace: true })
+  // The student belongs to the class in the address.
+  const studentId = selected && params.get('class') === String(selected.id) ? (params.get('student') ?? undefined) : undefined
 
   let content
   if (error && !classes) content = <ErrorState error={error} onRetry={refetch} />
@@ -88,8 +102,8 @@ export default function StudentQuestions() {
   } else {
     content = (
       <div className="space-y-4">
-        <ClassSelect classes={classes} value={selected.id} onChange={setChosenId} />
-        <ClassQuestions key={selected.id} classId={selected.id} />
+        <ClassSelect classes={classes} value={selected.id} onChange={show} />
+        <ClassQuestions key={`${selected.id}-${studentId}`} classId={selected.id} studentId={studentId} onShowAll={() => show(selected.id)} />
       </div>
     )
   }

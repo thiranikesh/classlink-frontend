@@ -31,6 +31,8 @@ const AskQuestion = lazy(() => import('@/pages/student/AskQuestion'))
 const MyTests = lazy(() => import('@/pages/student/MyTests'))
 const TakeTest = lazy(() => import('@/pages/student/TakeTest'))
 const TestReview = lazy(() => import('@/pages/student/TestReview'))
+const Progress = lazy(() => import('@/pages/teacher/Progress'))
+const StudentProgress = lazy(() => import('@/pages/teacher/StudentProgress'))
 const StudentQuestions = lazy(() => import('@/pages/teacher/StudentQuestions'))
 const Exams = lazy(() => import('@/pages/teacher/Exams'))
 
@@ -92,6 +94,8 @@ export default function AppRoutes() {
         <Route path="tests/:id" element={<TestDetails />} />
         <Route path="tests/:id/print" element={<PrintTest />} />
         <Route path="materials" element={<Materials />} />
+        <Route path="progress" element={<Progress />} />
+        <Route path="progress/:classId/students/:studentId" element={<StudentProgress />} />
         <Route path="questions" element={<StudentQuestions />} />
       </Route>
       <Route path="student" element={<ProtectedRoute role="STUDENT" />}>

@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, Settings, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, Settings, UsersRound } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -34,7 +34,7 @@ export const NAVIGATION = {
     { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
-  TEACHER: [timetable('/teacher'), { to: '/teacher/exams', label: 'nav.exams', icon: ClipboardList }, materials('/teacher/materials'), { to: '/teacher/questions', label: 'nav.questions', icon: MessageCircleQuestion }],
+  TEACHER: [timetable('/teacher'), { to: '/teacher/exams', label: 'nav.exams', icon: ClipboardList }, { to: '/teacher/progress', label: 'nav.progress', icon: ChartLine }, materials('/teacher/materials'), { to: '/teacher/questions', label: 'nav.questions', icon: MessageCircleQuestion }],
   STUDENT: [timetable('/student'), { to: '/student/tests', label: 'nav.tests', icon: ListChecks }, results('/student/results'), materials('/student/materials'), { to: '/student/questions', label: 'nav.ask', icon: MessageCircleQuestion }],
   PARENT: [timetable('/parent'), results('/parent/results')],
 }

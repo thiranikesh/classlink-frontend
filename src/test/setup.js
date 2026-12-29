@@ -4,7 +4,8 @@ import { afterEach } from 'vitest'
 
 afterEach(cleanup)
 
-// jsdom has no ResizeObserver, which the switches and menus use.
+// jsdom has neither of these, which the switches and menus use.
+Element.prototype.scrollIntoView ??= () => {}
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
