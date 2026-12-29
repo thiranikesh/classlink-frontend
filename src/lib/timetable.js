@@ -7,6 +7,9 @@ export const timeRange = (start, end) => `${formatTime(start)} – ${formatTime(
 
 export const slotText = (slot, t) => `${t(`days.${slot.dayOfWeek}`)}, ${timeRange(slot.startTime, slot.endTime)}`
 
+/** The halls a class uses, each one once. */
+export const hallNames = (slots) => [...new Set(slots.map((slot) => slot.hallName))].join(', ')
+
 /** The weekday number of a date such as 2026-12-28. */
 export const weekday = (date) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7
 

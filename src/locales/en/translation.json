@@ -351,7 +351,12 @@
     "classesText": "Optional. You can also add the student to classes later.",
     "chooseGrade": "Choose a grade to see its classes.",
     "noClasses": "There are no open classes for this grade.",
-    "totalFee": "Total each month"
+    "totalFee": "Total each month",
+    "classesAndHalls": "Classes and halls",
+    "classesSaved": "Changes to classes are saved straight away.",
+    "join": "Add to a class",
+    "leave": "Remove from {{name}}",
+    "notInClass": "Not in any class yet."
   },
   "days": {
     "1": "Monday",
@@ -384,7 +389,7 @@
     "add": "Add class",
     "addText": "You add the weekly times on the next page.",
     "edit": "Edit class",
-    "editText": "A new fee is recorded in the change history.",
+    "editText": "Days, times and halls are changed under “Weekly times” on the class page. A new fee is recorded in the change history.",
     "added": "Class added",
     "empty": "No classes yet",
     "emptyText": "Add your first class to begin.",
@@ -441,7 +446,10 @@
     "endEnrolmentOf": "Remove {{name}} from class",
     "endEnrolmentText": "{{name}} leaves the class on the date you choose. The record is kept.",
     "enrolmentEnded": "The student will leave on that date",
-    "smsNote": "Students in this class and their parents get an SMS about this."
+    "smsNote": "Students in this class and their parents get an SMS about this.",
+    "timesAndHall": "Weekly times and hall",
+    "noHall": "No hall yet",
+    "editOne": "Edit {{name}}"
   },
   "sessions": {
     "move": "Move class",
