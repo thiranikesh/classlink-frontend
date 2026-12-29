@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import * as classApi from '@/api/classApi'
+import * as examApi from '@/api/examApi'
 import * as sessionApi from '@/api/sessionApi'
 import { AuthContext } from '@/context/AuthContext'
 import '@/lib/i18n'
@@ -11,6 +13,7 @@ import Timetable from '@/pages/shared/Timetable'
 import { today } from '@/validation/studentSchemas'
 
 vi.mock('@/api/classApi')
+vi.mock('@/api/examApi')
 vi.mock('@/api/sessionApi')
 
 const MONDAY = weekStart(today())
@@ -34,6 +37,7 @@ beforeEach(() => {
         : [],
     ),
   )
+  examApi.getResults.mockResolvedValue({ items: [], page: 0, totalPages: 0 })
   sessionApi.getChildren.mockResolvedValue([{ id: 5, fullName: 'Amara' }, { id: 6, fullName: 'Nimal' }])
   classApi.findHalls.mockResolvedValue({ items: [{ id: 4, name: 'Hall A', capacity: 20 }], page: 0, totalPages: 1 })
 })
@@ -42,7 +46,9 @@ function open(role) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <AuthContext value={{ user: { role, fullName: 'Kamala' } }}>
-        <Timetable />
+        <MemoryRouter>
+          <Timetable />
+        </MemoryRouter>
       </AuthContext>
     </QueryClientProvider>,
   )
