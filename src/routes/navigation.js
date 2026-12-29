@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, MessagesSquare, Settings, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, MessagesSquare, Settings, UsersRound, Wallet } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -15,6 +15,7 @@ const home = (to) => ({ to, label: 'nav.home', icon: LayoutDashboard, end: true 
 const timetable = (to) => ({ to, label: 'nav.timetable', icon: CalendarDays, end: true })
 const materials = (to) => ({ to, label: 'nav.materials', icon: FolderOpen })
 const results = (to) => ({ to, label: 'nav.results', icon: ClipboardList })
+const fees = (to) => ({ to, label: 'nav.fees', icon: Wallet })
 /** The number of unread messages is added to this one. */
 export const MESSAGES = 'nav.messages'
 const messages = (to) => ({ to, label: MESSAGES, icon: MessagesSquare })
@@ -26,6 +27,7 @@ export const NAVIGATION = {
     { to: '/owner/students', label: 'nav.students', icon: GraduationCap },
     { to: '/owner/classes', label: 'nav.classes', icon: BookOpen },
     { to: '/owner/halls', label: 'nav.halls', icon: DoorOpen },
+    fees('/owner/fees'),
     { to: '/owner/staff', label: 'nav.staff', icon: UsersRound },
     messages('/owner/messages'),
     { to: '/owner/audit-log', label: 'nav.auditLog', icon: History },
@@ -36,11 +38,12 @@ export const NAVIGATION = {
     { to: '/office/students', label: 'nav.students', icon: GraduationCap },
     { to: '/office/classes', label: 'nav.classes', icon: BookOpen },
     { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },
+    fees('/office/fees'),
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
   TEACHER: [timetable('/teacher'), { to: '/teacher/exams', label: 'nav.exams', icon: ClipboardList }, { to: '/teacher/progress', label: 'nav.progress', icon: ChartLine }, materials('/teacher/materials'), { to: '/teacher/questions', label: 'nav.questions', icon: MessageCircleQuestion }, messages('/teacher/messages')],
-  STUDENT: [timetable('/student'), { to: '/student/tests', label: 'nav.tests', icon: ListChecks }, results('/student/results'), materials('/student/materials'), { to: '/student/questions', label: 'nav.ask', icon: MessageCircleQuestion }],
-  PARENT: [timetable('/parent'), results('/parent/results'), messages('/parent/messages')],
+  STUDENT: [timetable('/student'), { to: '/student/tests', label: 'nav.tests', icon: ListChecks }, results('/student/results'), fees('/student/fees'), materials('/student/materials'), { to: '/student/questions', label: 'nav.ask', icon: MessageCircleQuestion }],
+  PARENT: [timetable('/parent'), results('/parent/results'), fees('/parent/fees'), messages('/parent/messages')],
 }
 
 /** Where to log in again. On an institute's own address the path needs no code. */

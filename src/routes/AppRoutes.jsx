@@ -16,6 +16,7 @@ import ProtectedRoute from './ProtectedRoute'
 // Loaded when first opened, so people do not download pages for other roles.
 const ClassDetails = lazy(() => import('@/pages/office/ClassDetails'))
 const Classes = lazy(() => import('@/pages/office/Classes'))
+const Fees = lazy(() => import('@/pages/office/Fees'))
 const Halls = lazy(() => import('@/pages/office/Halls'))
 const Students = lazy(() => import('@/pages/office/Students'))
 const Settings = lazy(() => import('@/pages/owner/Settings'))
@@ -24,7 +25,9 @@ const Institutes = lazy(() => import('@/pages/platform/Institutes'))
 const ExamDetails = lazy(() => import('@/pages/shared/ExamDetails'))
 const Materials = lazy(() => import('@/pages/shared/Materials'))
 const Messages = lazy(() => import('@/pages/shared/Messages'))
+const MyFees = lazy(() => import('@/pages/shared/MyFees'))
 const PrintTest = lazy(() => import('@/pages/shared/PrintTest'))
+const ReceiptPage = lazy(() => import('@/pages/shared/ReceiptPage'))
 const Results = lazy(() => import('@/pages/shared/Results'))
 const TestDetails = lazy(() => import('@/pages/shared/TestDetails'))
 const Timetable = lazy(() => import('@/pages/shared/Timetable'))
@@ -72,6 +75,8 @@ export default function AppRoutes() {
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="halls" element={<Halls />} />
+        <Route path="fees" element={<Fees />} />
+        <Route path="fees/receipts/:id" element={<ReceiptPage />} />
         <Route path="exams/:id" element={<ExamDetails />} />
         <Route path="tests/:id" element={<TestDetails />} />
         <Route path="tests/:id/print" element={<PrintTest />} />
@@ -87,6 +92,8 @@ export default function AppRoutes() {
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="halls" element={<Halls />} />
+        <Route path="fees" element={<Fees />} />
+        <Route path="fees/receipts/:id" element={<ReceiptPage />} />
         <Route path="exams/:id" element={<ExamDetails />} />
         <Route path="tests/:id" element={<TestDetails />} />
         <Route path="tests/:id/print" element={<PrintTest />} />
@@ -112,12 +119,16 @@ export default function AppRoutes() {
         <Route path="tests/:id" element={<TakeTest />} />
         <Route path="tests/:id/review" element={<TestReview />} />
         <Route path="results" element={<Results />} />
+        <Route path="fees" element={<MyFees />} />
+        <Route path="fees/receipts/:id" element={<ReceiptPage />} />
         <Route path="materials" element={<Materials />} />
         <Route path="questions" element={<AskQuestion />} />
       </Route>
       <Route path="parent" element={<ProtectedRoute role="PARENT" />}>
         <Route index element={<Timetable />} />
         <Route path="results" element={<Results />} />
+        <Route path="fees" element={<MyFees />} />
+        <Route path="fees/receipts/:id" element={<ReceiptPage />} />
         <Route path="messages" element={<Messages />} />
         <Route path="messages/new" element={<Messages isNew />} />
         <Route path="messages/:id" element={<Messages />} />
