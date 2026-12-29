@@ -17,6 +17,16 @@ export function formatDate(value) {
   return value ? date.format(new Date(value)) : ''
 }
 
+const month = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** Shows 2026-12 as December 2026 */
+export function formatMonth(value) {
+  return value ? month.format(new Date(`${value}-01T00:00:00Z`)) : ''
+}
+
+/** Shows 42 as 000042, as in the SMS about a payment */
+export const formatReceiptNo = (value) => String(value).padStart(6, '0')
+
 /** Shows 16:00:00 as 4:00 pm. Class times are local times, so they are never moved to another time zone. */
 export function formatTime(value) {
   const match = /^(\d{2}):(\d{2})/.exec(value ?? '')

@@ -18,7 +18,7 @@ export default function FormDialog({ title, description, initialValues, schema, 
         </DialogHeader>
         <Formik initialValues={initialValues} validationSchema={schema} onSubmit={onSubmit}>
           {(form) => (
-            <Form noValidate className="space-y-4">
+            <Form noValidate className="min-w-0 space-y-4">
               {read(children, form)}
               <FormError message={form.status} />
               <DialogFooter>
