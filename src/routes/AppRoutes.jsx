@@ -22,6 +22,7 @@ const Staff = lazy(() => import('@/pages/owner/Staff'))
 const Institutes = lazy(() => import('@/pages/platform/Institutes'))
 const ExamDetails = lazy(() => import('@/pages/shared/ExamDetails'))
 const Materials = lazy(() => import('@/pages/shared/Materials'))
+const Messages = lazy(() => import('@/pages/shared/Messages'))
 const PrintTest = lazy(() => import('@/pages/shared/PrintTest'))
 const Results = lazy(() => import('@/pages/shared/Results'))
 const TestDetails = lazy(() => import('@/pages/shared/TestDetails'))
@@ -73,6 +74,8 @@ export default function AppRoutes() {
         <Route path="tests/:id" element={<TestDetails />} />
         <Route path="tests/:id/print" element={<PrintTest />} />
         <Route path="staff" element={<Staff />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="messages/:id" element={<Messages />} />
         <Route path="audit-log" element={<AuditLog />} />
         <Route path="settings" element={<Settings />} />
       </Route>
@@ -97,6 +100,9 @@ export default function AppRoutes() {
         <Route path="progress" element={<Progress />} />
         <Route path="progress/:classId/students/:studentId" element={<StudentProgress />} />
         <Route path="questions" element={<StudentQuestions />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="messages/new" element={<Messages isNew />} />
+        <Route path="messages/:id" element={<Messages />} />
       </Route>
       <Route path="student" element={<ProtectedRoute role="STUDENT" />}>
         <Route index element={<Timetable />} />
@@ -110,6 +116,9 @@ export default function AppRoutes() {
       <Route path="parent" element={<ProtectedRoute role="PARENT" />}>
         <Route index element={<Timetable />} />
         <Route path="results" element={<Results />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="messages/new" element={<Messages isNew />} />
+        <Route path="messages/:id" element={<Messages />} />
       </Route>
     </Routes>
   )

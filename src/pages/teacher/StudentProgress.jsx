@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardList, MessageCircleQuestion } from 'lucide-react'
+import { ArrowLeft, ClipboardList, MessageCircleQuestion, MessagesSquare } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
@@ -12,6 +12,7 @@ import ResultCard from '@/components/common/ResultCard'
 import ResultsChart from '@/components/common/ResultsChart'
 import StatTiles from '@/components/common/StatTiles'
 import Trend from '@/components/common/Trend'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useStudentResults } from '@/hooks/useExams'
 import { useStudentProgress } from '@/hooks/useProgress'
@@ -113,7 +114,14 @@ export default function StudentProgress() {
   return (
     <>
       {back}
-      <PageHeader title={progress.fullName} description={`${progress.studentNo} · ${className}`} />
+      <PageHeader title={progress.fullName} description={`${progress.studentNo} · ${className}`}>
+        <Button asChild variant="outline">
+          <Link to={`/teacher/messages/new?class=${classId}&student=${studentId}`}>
+            <MessagesSquare aria-hidden />
+            {t('messages.messageParent')}
+          </Link>
+        </Button>
+      </PageHeader>
       <div className="space-y-6">
         {progress.reasons.length > 0 && (
           <div className="rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3">

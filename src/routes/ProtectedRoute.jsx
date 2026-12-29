@@ -4,13 +4,16 @@ import { Navigate } from 'react-router'
 import { toast } from 'sonner'
 import AppShell from '@/components/layout/AppShell'
 import { useAuth } from '@/hooks/useAuth'
+import { useUnreadMessages } from '@/hooks/useConversations'
 import { errorMessage } from '@/lib/errors'
-import { HOME, lastLoginPath, NAVIGATION } from './navigation'
+import { HOME, lastLoginPath, MESSAGES, NAVIGATION } from './navigation'
 
 /** Improves the experience only. The backend makes the real decision on every request. */
 export default function ProtectedRoute({ role }) {
   const { t } = useTranslation()
   const { user, loading, logout, changeLanguage } = useAuth()
+
+  const unread = useUnreadMessages(user?.role === role && ['PARENT', 'TEACHER'].includes(role))
 
   if (loading) {
     return (
@@ -27,7 +30,7 @@ export default function ProtectedRoute({ role }) {
   return (
     <AppShell
       user={user}
-      items={NAVIGATION[role]}
+      items={NAVIGATION[role].map((item) => (item.label === MESSAGES ? { ...item, count: unread } : item))}
       onLogout={() => logout().catch(showError)}
       onLanguageChange={(language) => changeLanguage(language).catch(showError)}
     />
