@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, Settings, UsersRound } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, Settings, UsersRound } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -35,7 +35,7 @@ export const NAVIGATION = {
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
   TEACHER: [timetable('/teacher'), { to: '/teacher/exams', label: 'nav.exams', icon: ClipboardList }, materials('/teacher/materials')],
-  STUDENT: [timetable('/student'), results('/student/results'), materials('/student/materials')],
+  STUDENT: [timetable('/student'), { to: '/student/tests', label: 'nav.tests', icon: ListChecks }, results('/student/results'), materials('/student/materials')],
   PARENT: [timetable('/parent'), results('/parent/results')],
 }
 

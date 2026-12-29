@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useClass } from '@/hooks/useClasses'
 import { formatDate, formatMoney } from '@/lib/format'
 import ClassExams from '@/pages/shared/ClassExams'
+import ClassTests from '@/pages/shared/ClassTests'
 import ClassMaterials from '@/pages/shared/ClassMaterials'
 import { HOME } from '@/routes/navigation'
 import ClassDialog from './ClassDialog'
@@ -68,6 +69,7 @@ export default function ClassDetails() {
         <ClassTimes tuitionClass={tuitionClass} />
         <ClassStudents tuitionClass={tuitionClass} />
         <ClassExams classId={tuitionClass.id} base={HOME[user.role]} />
+        <ClassTests classId={tuitionClass.id} base={HOME[user.role]} />
         <ClassMaterials classId={tuitionClass.id} canManage={user.role === 'OWNER'} />
       </div>
       {editing && <ClassDialog tuitionClass={tuitionClass} onClose={() => setEditing(false)} />}

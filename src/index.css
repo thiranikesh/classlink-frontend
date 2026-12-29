@@ -65,6 +65,17 @@
   --color-sidebar-accent: var(--sidebar-accent);
 }
 
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
