@@ -1,4 +1,4 @@
-import { Check, CircleAlert, CircleHelp, Clock, LogOut, TriangleAlert, UsersRound } from 'lucide-react'
+import { Check, CircleAlert, CircleHelp, Clock, DoorOpen, Lock, LogOut, TriangleAlert, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { formatMoney, formatMonth, formatTime } from '@/lib/format'
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 const LOOKS = {
   ARRIVED: [Check, 'border-success/40 bg-success/10', 'bg-success text-white'],
   LEFT: [LogOut, 'border-primary/40 bg-accent', 'bg-primary text-primary-foreground'],
+  NOT_LET_IN: [Lock, 'border-destructive bg-destructive/10', 'bg-destructive text-white'],
   ALREADY_MARKED: [Clock, 'border-warning/40 bg-warning/10', 'bg-warning text-white'],
   CHOOSE: [CircleHelp, 'border-primary/40 bg-accent', 'bg-primary text-primary-foreground'],
   NO_CLASS: [CircleAlert, 'border-destructive/40 bg-destructive/10', 'bg-destructive text-white'],
@@ -22,8 +23,25 @@ function resultText({ result, status, arrivedAt, leftAt }, t) {
   return t(`door.results.${result}`)
 }
 
+/** Why the student is kept out, and the way to let them in. */
+function LockNotice({ lock, onLetIn }) {
+  const { t } = useTranslation()
+  return (
+    <div className="mt-4 space-y-3 rounded-lg border border-destructive/30 bg-card px-3 py-3 text-sm">
+      <div className="space-y-1 font-medium text-destructive">
+        {lock.overdue !== null && <p>{t('door.lockedFees', { amount: formatMoney(lock.overdue) })}</p>}
+        {lock.absences !== null && <p>{t('door.lockedAbsences', { number: lock.absences })}</p>}
+      </div>
+      <Button size="sm" onClick={onLetIn}>
+        <DoorOpen aria-hidden />
+        {t('door.letIn')}
+      </Button>
+    </div>
+  )
+}
+
 /** The answer to one tap, large enough to read from a distance (ATT-3). */
-export default function TapCard({ tap, onChoose, onShowClass }) {
+export default function TapCard({ tap, onChoose, onShowClass, onLetIn }) {
   const { t } = useTranslation()
   const { session, fee } = tap
   const [Icon, box, badge] = LOOKS[tap.result]
@@ -58,7 +76,8 @@ export default function TapCard({ tap, onChoose, onShowClass }) {
           {tap.parentsTold && <p className="mt-2 text-sm text-muted-foreground">{t('door.parentsTold')}</p>}
         </div>
       </div>
-      {tap.overdue > 0 && (
+      {tap.lock && <LockNotice lock={tap.lock} onLetIn={onLetIn} />}
+      {tap.overdue > 0 && !tap.lock?.overdue && (
         <p className="mt-4 flex items-center gap-2 rounded-lg border border-destructive/30 bg-card px-3 py-2 text-sm font-medium text-destructive">
           <TriangleAlert className="size-4 shrink-0" aria-hidden />
           {t('door.overdue', { amount: formatMoney(tap.overdue) })}
