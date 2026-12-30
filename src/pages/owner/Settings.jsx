@@ -94,6 +94,7 @@ export default function Settings() {
                 />
                 <FormField name="dueDay" label={t('fields.dueDay')} hint={t('settings.dueDayHint')} type="number" min={1} max={28} />
                 <FormField name="paymentSmsEnabled" label={t('fields.paymentSmsEnabled')} hint={t('settings.paymentSmsHint')} as="switch" className="sm:col-span-2" />
+                <FormField name="latePaymentSmsEnabled" label={t('fields.latePaymentSmsEnabled')} hint={t('settings.latePaymentSmsHint')} as="switch" className="sm:col-span-2" />
               </Section>
               <Section title={t('settings.attendance')} text={t('settings.attendanceText')}>
                 <FormField name="lateAfterMin" label={t('fields.lateAfterMin')} type="number" min={0} />
@@ -101,6 +102,13 @@ export default function Settings() {
                 <FormField name="attendanceAlertRate" label={t('fields.attendanceAlertRate')} type="number" min={0} max={100} />
                 <FormField name="arrivalSmsEnabled" label={t('fields.arrivalSmsEnabled')} hint={t('settings.arrivalSmsHint')} as="switch" className="sm:col-span-2" />
                 <FormField name="departureSmsEnabled" label={t('fields.departureSmsEnabled')} hint={t('settings.paymentSmsHint')} as="switch" className="sm:col-span-2" />
+                <FormField name="absenceSmsEnabled" label={t('fields.absenceSmsEnabled')} hint={t('settings.absenceSmsHint')} as="switch" className="sm:col-span-2" />
+              </Section>
+              <Section title={t('settings.locks')} text={t('settings.locksText')}>
+                <FormField name="feeLockEnabled" label={t('fields.feeLockEnabled')} hint={t('settings.feeLockHint')} as="switch" className="sm:col-span-2" />
+                <FormField name="feeLockDays" label={t('fields.feeLockDays')} type="number" min={0} max={90} />
+                <FormField name="absenceLockEnabled" label={t('fields.absenceLockEnabled')} hint={t('settings.absenceLockHint')} as="switch" className="sm:col-span-2" />
+                <FormField name="absenceLockCount" label={t('fields.absenceLockCount')} type="number" min={1} max={20} />
               </Section>
               <Section title={t('settings.results')} text={t('settings.resultsText')}>
                 <FormField name="showRank" label={t('fields.showRank')} hint={t('settings.showRankHint')} as="switch" className="sm:col-span-2" />

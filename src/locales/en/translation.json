@@ -89,7 +89,10 @@
     "VOID": "VOID",
     "PRESENT": "Arrived",
     "LATE": "Late",
-    "NOT_ARRIVED": "Not arrived"
+    "NOT_ARRIVED": "Not arrived",
+    "ABSENT": "Absent",
+    "EXCUSED": "Excused",
+    "NOT_LET_IN": "Not let in"
   },
   "fields": {
     "instituteCode": "Institute code",
@@ -145,7 +148,14 @@
     "receipt": "Receipt number",
     "arrivalSmsEnabled": "Send an SMS when a student arrives",
     "departureSmsEnabled": "Send an SMS when a student leaves",
-    "card": "Card"
+    "card": "Card",
+    "absenceSmsEnabled": "Send an SMS when a student is absent",
+    "latePaymentSmsEnabled": "Send an SMS when a fee is late",
+    "feeLockEnabled": "Do not let students in when a fee is late",
+    "feeLockDays": "Days after the due date",
+    "absenceLockEnabled": "Do not let students in after too many absences",
+    "absenceLockCount": "Classes missed in a row",
+    "attendance": "Attendance"
   },
   "validation": {
     "required": "Fill in this field",
@@ -287,7 +297,9 @@
     "REFERENCE_REQUIRED": "Enter the reference number of the bank transfer",
     "PAYMENT_KEY_REUSED": "A payment from this window was already recorded, but with other details. Close the window and check the list of payments before you try again.",
     "FEE_BALANCE_CHANGED": "The amount left to pay has changed. Close this window and check the fee before you try again.",
-    "CARD_IN_USE": "Another student already uses this card"
+    "CARD_IN_USE": "Another student already uses this card",
+    "STUDENT_ARRIVED": "This student has already come to the class.",
+    "STUDENT_NOT_LOCKED": "This student can already go in. Mark the student again."
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -579,7 +591,13 @@
     "aiText": "All institutes share the free AI allowance, so keep this low.",
     "logoHint": "PNG or JPEG, up to 1 MB. Saved straight away.",
     "studentAiHint": "Answers go straight to students and can be wrong. Turn this on for students under 18 only after the AI company confirms that they may use it.",
-    "arrivalSmsHint": "Also says whether this month’s fee is paid. Uses your monthly SMS allowance."
+    "arrivalSmsHint": "Also says whether this month’s fee is paid. Uses your monthly SMS allowance.",
+    "latePaymentSmsHint": "Sent the day after the due date, then every 7 days, at most 3 times. Uses your monthly SMS allowance.",
+    "absenceSmsHint": "Sent when a student has not come by the absent time. Uses your monthly SMS allowance.",
+    "locks": "Locks at the door",
+    "locksText": "A locked student is sent to the office, and parents get an SMS at once. The office can let a student in for one day.",
+    "feeLockHint": "Opens again as soon as the fee is paid or waived.",
+    "absenceLockHint": "Excused classes do not count. The office opens the lock and gives a reason."
   },
   "audit": {
     "text": "Important changes, who made them and when. Entries cannot be edited or deleted.",
@@ -611,7 +629,9 @@
       "FEE_WAIVED": "Fee waived",
       "PAYMENT_VOIDED": "Payment marked void",
       "CARD_REPLACED": "Student card replaced",
-      "CARD_REMOVED": "Student card removed"
+      "CARD_REMOVED": "Student card removed",
+      "ATTENDANCE_CHANGED": "Attendance changed",
+      "STUDENT_LET_IN": "Locked student let in"
     },
     "logo": {
       "UPDATED": "Changed",
@@ -1094,12 +1114,18 @@
     "results": {
       "CHOOSE": "Which class is the student here for?",
       "NO_CLASS": "No class for this student now",
-      "NOT_VALID": "This card or student ID is not valid"
+      "NOT_VALID": "This card or student ID is not valid",
+      "NOT_LET_IN": "Locked: please go to the office"
     },
     "fee": "{{month}} fee:",
-    "overdue": "Overdue fees: {{amount}}. The student may still go in.",
+    "overdue": "Overdue fees: {{amount}}.",
     "parentsTold": "An SMS to the parents is waiting to be sent.",
-    "staying": "Staying for another class? Choose it to mark the arrival."
+    "staying": "Staying for another class? Choose it to mark the arrival.",
+    "unmarked": "Nobody was marked for these classes, so nobody was counted as absent:",
+    "lockedFees": "Late fees: {{amount}}",
+    "lockedAbsences": "Classes missed in a row: {{number}}",
+    "letIn": "Let in today",
+    "letInText": "The student can go in for the rest of today. Absences until now no longer count. A late fee locks the door again tomorrow, unless it is paid."
   },
   "attendance": {
     "title": "Attendance",
@@ -1109,6 +1135,12 @@
     "empty": "No students were in this class on that day.",
     "arrivedAt": "Arrived {{time}}",
     "leftAt": "Left {{time}}",
-    "leftEarlyAt": "Left early, {{time}}"
+    "leftEarlyAt": "Left early, {{time}}",
+    "excuse": "Excuse",
+    "excuseOf": "Excuse {{name}}",
+    "excuseText": "An excused class does not count as an absence, and parents get no SMS about it.",
+    "removeExcuse": "Remove excuse",
+    "removeExcuseOf": "Remove the excuse of {{name}}",
+    "removeExcuseText": "The student counts as absent again. If absences were already marked for this class, parents may get an SMS."
   }
 }

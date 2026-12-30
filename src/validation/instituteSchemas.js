@@ -27,6 +27,8 @@ export const settingsSchema = Yup.object({
   absentAfterMin: wholeNumber(5, 180).moreThan(Yup.ref('lateAfterMin'), 'validation.absentAfterLate'),
   attendanceAlertRate: wholeNumber(0, 100),
   studentAiDailyLimit: wholeNumber(0, 100),
+  feeLockDays: wholeNumber(0, 90),
+  absenceLockCount: wholeNumber(1, 20),
   grades: Yup.array().of(
     Yup.object({ grade: requiredText(5), minPercentage: wholeNumber(0, 100) }),
   ),

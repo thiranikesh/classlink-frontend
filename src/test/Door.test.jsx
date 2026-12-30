@@ -5,11 +5,13 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import * as attendanceApi from '@/api/attendanceApi'
 import * as classApi from '@/api/classApi'
+import * as instituteApi from '@/api/instituteApi'
 import * as sessionApi from '@/api/sessionApi'
 import * as studentApi from '@/api/studentApi'
 import { AuthContext } from '@/context/AuthContext'
 import '@/lib/i18n'
 import Door from '@/pages/office/Door'
+import Settings from '@/pages/owner/Settings'
 import Students from '@/pages/office/Students'
 import Timetable from '@/pages/shared/Timetable'
 import { today } from '@/validation/studentSchemas'
@@ -17,6 +19,7 @@ import { today } from '@/validation/studentSchemas'
 vi.mock('@/api/attendanceApi')
 vi.mock('@/api/classApi')
 vi.mock('@/api/examApi')
+vi.mock('@/api/instituteApi')
 vi.mock('@/api/sessionApi')
 vi.mock('@/api/studentApi')
 
@@ -28,6 +31,7 @@ const STUDENT = { id: 5, version: 0, studentNo: 'ABC-00005', fullName: 'Amara Di
 
 beforeEach(() => {
   vi.resetAllMocks()
+  attendanceApi.getUnmarkedClasses.mockResolvedValue([])
   classApi.findClasses.mockResolvedValue(page())
   studentApi.findStudents.mockResolvedValue(page(STUDENT))
   attendanceApi.getAttendance.mockResolvedValue({
@@ -89,6 +93,73 @@ test('the operator chooses when two classes fit', async () => {
   expect(await screen.findByText('Arrived at 3:55 pm')).toBeInTheDocument()
   expect(attendanceApi.tap.mock.calls[1][0]).toEqual({ code: '04A32B19', sessionId: 2 })
   expect(screen.getByLabelText('Card number or student ID')).toHaveFocus()
+})
+
+test('a locked student is let in with a reason', async () => {
+  const locked = { session: MATHS, arrivedAt: null, studentId: 5, overdue: 2500, lock: { overdue: 2500, absences: 3 } }
+  attendanceApi.tap.mockResolvedValueOnce(answer('NOT_LET_IN', locked)).mockResolvedValueOnce(answer('ARRIVED'))
+  attendanceApi.letIn.mockResolvedValue()
+  open(<Door />)
+  await userEvent.keyboard('04A32B19{Enter}')
+  expect(await screen.findByText('Locked: please go to the office')).toBeInTheDocument()
+  expect(screen.getByText('Late fees: Rs. 2,500.00')).toBeInTheDocument()
+  expect(screen.getByText('Classes missed in a row: 3')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Let in today' }))
+  const dialog = within(screen.getByRole('dialog'))
+  await userEvent.click(dialog.getByRole('button', { name: 'Let in today' }))
+  expect(await dialog.findByText('Fill in this field')).toBeInTheDocument()
+  await userEvent.type(dialog.getByLabelText('Reason'), 'Pays tomorrow')
+  await userEvent.click(dialog.getByRole('button', { name: 'Let in today' }))
+  expect(await screen.findByText('Arrived at 3:55 pm')).toBeInTheDocument()
+  expect(attendanceApi.letIn.mock.calls[0][0]).toEqual({ studentId: 5, reason: 'Pays tomorrow' })
+  expect(attendanceApi.tap.mock.calls[1][0]).toEqual({ code: '04A32B19', sessionId: 1 })
+})
+
+test('the office is told about a class to which nobody was marked', async () => {
+  attendanceApi.getUnmarkedClasses.mockResolvedValue([{ sessionId: 9, className: 'Science 10', startsAt: '2026-12-29T16:00:00' }])
+  open(<Door />)
+  await userEvent.click(await screen.findByRole('button', { name: /Science 10/ }))
+  expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  expect(attendanceApi.getAttendance).toHaveBeenCalledWith(9)
+})
+
+test('the owner turns on the locks', async () => {
+  const settings = {
+    version: 3, code: 'abc', name: 'Sipwin', address: 'Colombo', contactPhone: '+94112345678', receiptFooter: '', hasLogo: false, joinFeeRule: 'FULL_MONTH', dueDay: 10, lateAfterMin: 15, absentAfterMin: 30, showRank: false, attendanceAlertRate: 75,
+    studentAiEnabled: false, studentAiDailyLimit: 5, paymentSmsEnabled: false, arrivalSmsEnabled: true, departureSmsEnabled: true, absenceSmsEnabled: true, latePaymentSmsEnabled: true, feeLockEnabled: false, feeLockDays: 7, absenceLockEnabled: false, absenceLockCount: 3,
+    grades: [{ grade: 'W', minPercentage: 0 }],
+  }
+  instituteApi.getSettings.mockResolvedValue(settings)
+  instituteApi.updateSettings.mockResolvedValue(settings)
+  open(<Settings />, 'OWNER')
+  await userEvent.click(await screen.findByRole('switch', { name: 'Do not let students in when a fee is late' }))
+  const days = screen.getByLabelText('Days after the due date')
+  await userEvent.clear(days)
+  await userEvent.type(days, '14')
+  await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+  await waitFor(() => expect(instituteApi.updateSettings.mock.calls[0][0]).toMatchObject({ feeLockEnabled: true, feeLockDays: 14, absenceLockEnabled: false, absenceSmsEnabled: true }))
+})
+
+test('a teacher excuses a student and takes it back', async () => {
+  const student = { studentId: 6, studentName: 'Nimal Perera', status: 'ABSENT', arrivedAt: null, leftAt: null, leftEarly: false, reason: null }
+  const list = (more) => ({ className: 'Maths 10', startsAt: MATHS.startsAt, endsAt: MATHS.endsAt, students: [{ ...student, ...more }] })
+  attendanceApi.getAttendance.mockResolvedValueOnce(list()).mockResolvedValue(list({ status: 'EXCUSED', reason: 'Ill' }))
+  attendanceApi.excuse.mockResolvedValue()
+  attendanceApi.removeExcuse.mockResolvedValue()
+  sessionApi.getWeek.mockResolvedValue([{ ...MATHS, id: 3, version: 0, status: 'SCHEDULED', startsAt: `${today()}T23:00:00`, endsAt: `${today()}T23:59:00`, originalStartsAt: null }])
+  open(<Timetable />, 'TEACHER')
+  await userEvent.click(await screen.findByRole('button', { name: /^Attendance of Maths 10/ }))
+  expect(await screen.findByText('0 of 1 have come')).toBeInTheDocument()
+  expect(screen.getByText('Absent')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Excuse Nimal Perera' }))
+  await userEvent.type(screen.getByLabelText('Reason'), 'Ill')
+  await userEvent.click(screen.getByRole('button', { name: 'Excuse' }))
+  expect(await screen.findByText('Excused')).toBeInTheDocument()
+  expect(attendanceApi.excuse.mock.calls[0][0]).toEqual({ sessionId: 3, studentId: 6, reason: 'Ill' })
+  await userEvent.click(screen.getByRole('button', { name: 'Remove the excuse of Nimal Perera' }))
+  await userEvent.type(screen.getByLabelText('Reason'), 'Mistake')
+  await userEvent.click(screen.getByRole('button', { name: 'Remove excuse' }))
+  await waitFor(() => expect(attendanceApi.removeExcuse.mock.calls[0][0]).toEqual({ sessionId: 3, studentId: 6, reason: 'Mistake' }))
 })
 
 test('a teacher sees who came, who was late and who left early', async () => {

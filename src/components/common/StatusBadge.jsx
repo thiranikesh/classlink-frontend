@@ -7,6 +7,8 @@ const TONES = {
   OPEN: 'border-success/30 bg-success/10 text-success',
   PRESENT: 'border-success/30 bg-success/10 text-success',
   LATE: 'border-warning/30 bg-warning/10 text-warning',
+  ABSENT: 'border-destructive/30 bg-destructive/10 text-destructive',
+  NOT_LET_IN: 'border-destructive/30 bg-destructive/10 text-destructive',
   PAID: 'border-success/30 bg-success/10 text-success',
   PARTLY_PAID: 'border-warning/30 bg-warning/10 text-warning',
   UNPAID: 'border-warning/30 bg-warning/10 text-warning',

@@ -3,16 +3,41 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import EmptyState from '@/components/common/EmptyState'
 import FormError from '@/components/common/FormError'
+import Notice from '@/components/common/Notice'
 import PageHeader from '@/components/common/PageHeader'
 import TapCard from '@/components/common/TapCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useTap } from '@/hooks/useAttendance'
+import { useTap, useUnmarkedClasses } from '@/hooks/useAttendance'
 import { errorMessage } from '@/lib/errors'
-import { formatTime } from '@/lib/format'
+import { formatLocal, formatTime } from '@/lib/format'
 import AttendanceDialog from '@/pages/shared/AttendanceDialog'
+import LetInDialog from './LetInDialog'
 
 const SHOWN = 8
+
+/** Attendance was probably not taken for these, so nobody was marked absent (ATT-8). */
+function UnmarkedClasses({ onShow }) {
+  const { t } = useTranslation()
+  const { data } = useUnmarkedClasses()
+  if (!data?.length) return null
+  return (
+    <div className="mb-5">
+      <Notice>
+        <p className="font-medium">{t('door.unmarked')}</p>
+        <ul className="mt-1">
+          {data.map((item) => (
+            <li key={item.sessionId}>
+              <button type="button" className="text-left underline underline-offset-4 wrap-anywhere" onClick={() => onShow(item.sessionId)}>
+                {item.className} · {formatLocal(item.startsAt)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Notice>
+    </div>
+  )
+}
 
 /**
  * Marks students as they come and go (ATT-1). A card reader types the number and presses Enter, so the field keeps
@@ -28,6 +53,7 @@ export default function Door() {
   const [error, setError] = useState(null)
   const [recent, setRecent] = useState([])
   const [shownClass, setShownClass] = useState(null)
+  const [lettingIn, setLettingIn] = useState(null)
 
   const mark = async (values) => {
     const number = ++lastTap.current
@@ -55,6 +81,7 @@ export default function Door() {
   return (
     <>
       <PageHeader title={t('nav.door')} description={t('door.text')} />
+      <UnmarkedClasses onShow={setShownClass} />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-5">
           <form onSubmit={submit} className="rounded-2xl border bg-card p-5 shadow-sm">
@@ -86,7 +113,7 @@ export default function Door() {
           <FormError message={error} />
           <div role="status">
             {tap ? (
-              <TapCard tap={tap} onChoose={(sessionId) => mark({ code: tap.code, sessionId })} onShowClass={setShownClass} />
+              <TapCard tap={tap} onChoose={(sessionId) => mark({ code: tap.code, sessionId })} onShowClass={setShownClass} onLetIn={() => setLettingIn(tap)} />
             ) : (
               !error && (
                 <div className="rounded-2xl border border-dashed">
@@ -114,6 +141,16 @@ export default function Door() {
           )}
         </section>
       </div>
+      {lettingIn && (
+        <LetInDialog
+          tap={lettingIn}
+          onDone={() => {
+            setLettingIn(null)
+            mark({ code: lettingIn.code, sessionId: lettingIn.session?.id })
+          }}
+          onClose={() => setLettingIn(null)}
+        />
+      )}
       {shownClass && <AttendanceDialog sessionId={shownClass} onClose={() => setShownClass(null)} />}
     </>
   )
