@@ -24,6 +24,14 @@ export function useSaveStudent() {
   })
 }
 
+function useChangeCard(mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['students'] }) })
+}
+
+export const useGiveCard = () => useChangeCard(studentApi.giveCard)
+export const useRemoveCard = () => useChangeCard(studentApi.removeCard)
+
 /** Looks for a registered parent once the number is complete. Gives null when nobody has it. */
 export function useParentByMobile(mobile, enabled) {
   return useQuery({

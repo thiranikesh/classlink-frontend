@@ -34,6 +34,9 @@ const now = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeStyle: 'm
 /** A class can be changed until it ends. Both times are local times in Sri Lanka. */
 export const canChange = ({ status, endsAt }) => status !== 'CANCELLED' && endsAt > now.format(new Date()).replace(' ', 'T')
 
+/** Students can arrive from an hour before the class. */
+export const hasOpened = ({ status, startsAt }) => status !== 'CANCELLED' && startsAt <= now.format(new Date(Date.now() + 60 * 60 * 1000)).replace(' ', 'T')
+
 const dayOf = (value) => value?.slice(0, 10)
 
 /** What to show on one day. A class moved to another day is also shown where it was before. */
