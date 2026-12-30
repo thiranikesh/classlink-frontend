@@ -12,16 +12,17 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useChildren, useWeek } from '@/hooks/useTimetable'
 import { formatDate, formatLocal } from '@/lib/format'
-import { addDays, canChange, entriesOn, timeRange, weekday, weekStart } from '@/lib/timetable'
+import { addDays, canChange, entriesOn, hasOpened, timeRange, weekday, weekStart } from '@/lib/timetable'
 import { cn } from '@/lib/utils'
 import { HOME } from '@/routes/navigation'
 import { today } from '@/validation/studentSchemas'
 import OpenTests from '@/pages/student/OpenTests'
+import AttendanceDialog from './AttendanceDialog'
 import LatestResults from './LatestResults'
 import SessionDialog from './SessionDialog'
 
 /** A class on one day. One that was moved to another day is also shown, crossed out, on its old day. */
-function Entry({ session, movedAway, isTeacher, onChoose }) {
+function Entry({ session, movedAway, isTeacher, onChoose, onAttendance }) {
   const { t } = useTranslation()
   const isOff = movedAway || session.status === 'CANCELLED'
   const [start, end, hall] = movedAway
@@ -40,6 +41,11 @@ function Entry({ session, movedAway, isTeacher, onChoose }) {
         )}
       </div>
       <p className={cn('text-xs text-muted-foreground', isOff && 'line-through')}>{[hall, !isTeacher && session.teacherName].filter(Boolean).join(' · ')}</p>
+      {isTeacher && !movedAway && hasOpened(session) && (
+        <Button size="sm" variant="outline" className="mt-2 h-auto min-h-8 w-full whitespace-normal" onClick={() => onAttendance(session.id)} aria-label={t('attendance.showOf', { name: session.className, time: formatLocal(session.startsAt) })}>
+          {t('attendance.title')}
+        </Button>
+      )}
       {session.status !== 'SCHEDULED' && (
         <div className="mt-2 space-y-1 text-xs">
           <StatusBadge status={session.status} />
@@ -52,7 +58,7 @@ function Entry({ session, movedAway, isTeacher, onChoose }) {
   )
 }
 
-function Week({ from, sessions, isTeacher, onChoose }) {
+function Week({ from, sessions, isTeacher, onChoose, onAttendance }) {
   const { t } = useTranslation()
   const days = Array.from({ length: 7 }, (_, index) => addDays(from, index))
   if (!sessions.length) {
@@ -75,7 +81,7 @@ function Week({ from, sessions, isTeacher, onChoose }) {
             </h2>
             <ul className="space-y-2">
               {entries.map(({ session, movedAway }) => (
-                <Entry key={`${session.id}-${movedAway}`} session={session} movedAway={movedAway} isTeacher={isTeacher} onChoose={onChoose} />
+                <Entry key={`${session.id}-${movedAway}`} session={session} movedAway={movedAway} isTeacher={isTeacher} onChoose={onChoose} onAttendance={onAttendance} />
               ))}
             </ul>
           </li>
@@ -94,6 +100,7 @@ export default function Timetable() {
   const [from, setFrom] = useState(() => weekStart(today()))
   const [childId, setChildId] = useState(null)
   const [changing, setChanging] = useState(null)
+  const [attendanceOf, setAttendanceOf] = useState(null)
   const children = useChildren(isParent)
   const studentId = isParent ? (childId ?? children.data?.[0]?.id) : undefined
   const week = useWeek({ from, studentId }, !isParent || studentId !== undefined)
@@ -106,7 +113,7 @@ export default function Timetable() {
   else {
     content = (
       <div aria-busy={week.isPlaceholderData} className={cn(week.isPlaceholderData && 'opacity-60')}>
-        <Week from={from} sessions={week.data} isTeacher={isTeacher} onChoose={setChanging} />
+        <Week from={from} sessions={week.data} isTeacher={isTeacher} onChoose={setChanging} onAttendance={setAttendanceOf} />
       </div>
     )
   }
@@ -133,6 +140,7 @@ export default function Timetable() {
         )}
       </div>
       {content}
+      {attendanceOf && <AttendanceDialog sessionId={attendanceOf} onClose={() => setAttendanceOf(null)} />}
       {changing && <SessionDialog {...changing} onClose={() => setChanging(null)} />}
     </>
   )
