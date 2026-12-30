@@ -50,7 +50,8 @@
     "questions": "Student questions",
     "progress": "Student progress",
     "messages": "Messages",
-    "fees": "Fees"
+    "fees": "Fees",
+    "door": "Door"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -85,7 +86,10 @@
     "OVERDUE": "Overdue",
     "WAIVED": "Waived",
     "FREE": "No fee",
-    "VOID": "VOID"
+    "VOID": "VOID",
+    "PRESENT": "Arrived",
+    "LATE": "Late",
+    "NOT_ARRIVED": "Not arrived"
   },
   "fields": {
     "instituteCode": "Institute code",
@@ -138,7 +142,10 @@
     "parent": "Parent",
     "month": "Month",
     "amount": "Amount",
-    "receipt": "Receipt number"
+    "receipt": "Receipt number",
+    "arrivalSmsEnabled": "Send an SMS when a student arrives",
+    "departureSmsEnabled": "Send an SMS when a student leaves",
+    "card": "Card"
   },
   "validation": {
     "required": "Fill in this field",
@@ -169,7 +176,8 @@
     "correctAnswer": "Choose the correct answer",
     "sameAnswer": "Two answers are the same",
     "amount": "Enter an amount, such as 2000 or 2000.50",
-    "aboveBalance": "This is more than what is left to pay"
+    "aboveBalance": "This is more than what is left to pay",
+    "card": "A card number has 4 to 32 letters and digits"
   },
   "errors": {
     "UNEXPECTED_ERROR": "Something went wrong. Try again.",
@@ -278,7 +286,8 @@
     "WAIVER_EXCEEDS_BALANCE": "This is more than what is left to pay",
     "REFERENCE_REQUIRED": "Enter the reference number of the bank transfer",
     "PAYMENT_KEY_REUSED": "A payment from this window was already recorded, but with other details. Close the window and check the list of payments before you try again.",
-    "FEE_BALANCE_CHANGED": "The amount left to pay has changed. Close this window and check the fee before you try again."
+    "FEE_BALANCE_CHANGED": "The amount left to pay has changed. Close this window and check the fee before you try again.",
+    "CARD_IN_USE": "Another student already uses this card"
   },
   "home": {
     "title": "Run your tuition institute from one place",
@@ -569,7 +578,8 @@
     "ai": "AI",
     "aiText": "All institutes share the free AI allowance, so keep this low.",
     "logoHint": "PNG or JPEG, up to 1 MB. Saved straight away.",
-    "studentAiHint": "Answers go straight to students and can be wrong. Turn this on for students under 18 only after the AI company confirms that they may use it."
+    "studentAiHint": "Answers go straight to students and can be wrong. Turn this on for students under 18 only after the AI company confirms that they may use it.",
+    "arrivalSmsHint": "Also says whether this month’s fee is paid. Uses your monthly SMS allowance."
   },
   "audit": {
     "text": "Important changes, who made them and when. Entries cannot be edited or deleted.",
@@ -599,7 +609,9 @@
       "PUBLISHED_MARK_CHANGED": "Published marks changed",
       "CONVERSATION_READ": "Conversation read by the owner",
       "FEE_WAIVED": "Fee waived",
-      "PAYMENT_VOIDED": "Payment marked void"
+      "PAYMENT_VOIDED": "Payment marked void",
+      "CARD_REPLACED": "Student card replaced",
+      "CARD_REMOVED": "Student card removed"
     },
     "logo": {
       "UPDATED": "Changed",
@@ -1048,5 +1060,55 @@
     "totalToPay": "Total to pay",
     "allPaid": "Everything is paid",
     "payAtOffice": "Pay at the office of your institute."
+  },
+  "cards": {
+    "title": "Smart card",
+    "text": "Saved at once. The student taps it at the door.",
+    "none": "No card yet",
+    "give": "Add card",
+    "replace": "Replace card",
+    "remove": "Remove card",
+    "number": "Card number",
+    "optional": "Smart card number (optional)",
+    "numberHint": "Tap the card on the reader, or type its number.",
+    "create": "Create a number",
+    "given": "Card saved",
+    "removed": "Card removed",
+    "replaceWarning": "The card {{number}} stops working at once.",
+    "removeWarning": "The card {{number}} stops working at once. The student can still use the student ID at the door."
+  },
+  "door": {
+    "text": "Students tap their card when they arrive and when they leave.",
+    "code": "Card number or student ID",
+    "hint": "With a card reader, just tap the card. Without one, type the number and press Enter.",
+    "mark": "Mark",
+    "ready": "Ready for the first student",
+    "readyText": "The class is found by itself, from one hour before it starts.",
+    "recent": "Last students",
+    "noRecent": "Students you mark appear here.",
+    "arrived": "Arrived at {{time}}",
+    "arrivedLate": "Arrived late at {{time}}",
+    "left": "Left at {{time}}",
+    "alreadyArrived": "Already marked. Arrived at {{time}}",
+    "alreadyLeft": "Already marked. Left at {{time}}",
+    "results": {
+      "CHOOSE": "Which class is the student here for?",
+      "NO_CLASS": "No class for this student now",
+      "NOT_VALID": "This card or student ID is not valid"
+    },
+    "fee": "{{month}} fee:",
+    "overdue": "Overdue fees: {{amount}}. The student may still go in.",
+    "parentsTold": "An SMS to the parents is waiting to be sent.",
+    "staying": "Staying for another class? Choose it to mark the arrival."
+  },
+  "attendance": {
+    "title": "Attendance",
+    "show": "See who has come",
+    "showOf": "Attendance of {{name}}, {{time}}",
+    "summary": "{{arrived}} of {{all}} have come",
+    "empty": "No students were in this class on that day.",
+    "arrivedAt": "Arrived {{time}}",
+    "leftAt": "Left {{time}}",
+    "leftEarlyAt": "Left early, {{time}}"
   }
 }

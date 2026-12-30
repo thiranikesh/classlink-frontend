@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, MessagesSquare, Settings, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, MessagesSquare, ScanLine, Settings, UsersRound, Wallet } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -15,6 +15,7 @@ const home = (to) => ({ to, label: 'nav.home', icon: LayoutDashboard, end: true 
 const timetable = (to) => ({ to, label: 'nav.timetable', icon: CalendarDays, end: true })
 const materials = (to) => ({ to, label: 'nav.materials', icon: FolderOpen })
 const results = (to) => ({ to, label: 'nav.results', icon: ClipboardList })
+const door = (to) => ({ to, label: 'nav.door', icon: ScanLine })
 const fees = (to) => ({ to, label: 'nav.fees', icon: Wallet })
 /** The number of unread messages is added to this one. */
 export const MESSAGES = 'nav.messages'
@@ -24,6 +25,7 @@ export const NAVIGATION = {
   PLATFORM_ADMIN: [{ to: '/platform/institutes', label: 'nav.institutes', icon: Building2 }],
   OWNER: [
     home('/owner'),
+    door('/owner/door'),
     { to: '/owner/students', label: 'nav.students', icon: GraduationCap },
     { to: '/owner/classes', label: 'nav.classes', icon: BookOpen },
     { to: '/owner/halls', label: 'nav.halls', icon: DoorOpen },
@@ -35,6 +37,7 @@ export const NAVIGATION = {
   ],
   OFFICE: [
     home('/office'),
+    door('/office/door'),
     { to: '/office/students', label: 'nav.students', icon: GraduationCap },
     { to: '/office/classes', label: 'nav.classes', icon: BookOpen },
     { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },

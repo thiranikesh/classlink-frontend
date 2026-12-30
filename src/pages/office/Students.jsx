@@ -119,6 +119,8 @@ export default function Students() {
       {t('students.add')}
     </Button>
   )
+  /** Newer than the student the dialog was opened with. */
+  const current = query.data?.items.find(({ id }) => id === editing?.id) ?? editing
   const filtered = Boolean(filters.search || filters.grade || filters.classId || filters.status)
   return (
     <>
@@ -165,7 +167,7 @@ export default function Students() {
           }
         />
       </section>
-      {editing && <StudentDialog student={editing} classes={query.data?.items.find(({ id }) => id === editing.id)?.classes ?? editing.classes} onClose={() => setEditing(null)} />}
+      {editing && <StudentDialog student={editing} classes={current.classes} cardNumber={current.cardNumber} onClose={() => setEditing(null)} />}
     </>
   )
 }

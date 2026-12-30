@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import CardNumberField from '@/components/common/CardNumberField'
 import FormError from '@/components/common/FormError'
 import FormField from '@/components/common/FormField'
 import SubmitButton from '@/components/common/SubmitButton'
@@ -16,6 +17,7 @@ import ClassPicker from './ClassPicker'
 import { classesOfGrade, GRADES } from './grades'
 import { LOGIN_LANGUAGES } from './loginLanguages'
 import ParentFields from './ParentFields'
+import StudentCard from './StudentCard'
 import StudentClasses from './StudentClasses'
 
 const MAX_PARENTS = 4
@@ -36,6 +38,7 @@ function initialValues(student, language) {
     mobile: formatPhone(student.mobile),
     parents: parents ?? [newParent(language)],
     language,
+    cardNumber: '',
     classes: [],
     primaryParent: Math.max(0, parents?.findIndex((parent) => parent.primary) ?? 0),
     active: student.status !== 'INACTIVE',
@@ -63,8 +66,8 @@ function toRequest({ gender, grade, mobile, parents, primaryParent, ...values })
   }
 }
 
-/** The classes are given apart from the student, because they change while the form is open. */
-export default function StudentDialog({ student, classes = [], onClose }) {
+/** The classes and card are given apart from the student, because they change while the form is open. */
+export default function StudentDialog({ student, classes = [], cardNumber, onClose }) {
   const { t, i18n } = useTranslation()
   const language = i18n.language.toUpperCase()
   const { mutateAsync: save } = useSaveStudent()
@@ -91,6 +94,7 @@ export default function StudentDialog({ student, classes = [], onClose }) {
               language: values.language,
               consentGiven: values.consentGiven,
               allowDuplicate: duplicate === identity(values),
+              cardNumber: values.cardNumber.trim() || null,
               classIds: classIds(values),
               allowOverlap: overlap === classIds(values).join(),
             }
@@ -115,6 +119,7 @@ export default function StudentDialog({ student, classes = [], onClose }) {
         </DialogHeader>
         {/* Outside the form, because its own dialogs have forms too. */}
         {!isNew && <StudentClasses student={student} classes={classes} />}
+        {!isNew && <StudentCard student={student} cardNumber={cardNumber} />}
         <Formik initialValues={initialValues(student, language)} validationSchema={isNew ? studentSchema : studentUpdateSchema} onSubmit={submit}>
           {({ values, isSubmitting, status, setFieldValue }) => (
             <Form noValidate className="space-y-6">
@@ -168,6 +173,7 @@ export default function StudentDialog({ student, classes = [], onClose }) {
               </FieldArray>
 
               {isNew && <ClassPicker />}
+              {isNew && <CardNumberField name="cardNumber" label={t('cards.optional')} hint={t('cards.numberHint')} keepOpenOnEnter />}
 
               {isNew ? (
                 <FormField name="consentGiven" label={t('students.consent')} hint={t('students.consentHint')} as="switch" />

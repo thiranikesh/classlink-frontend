@@ -18,6 +18,11 @@ const parent = Yup.object({
   relationship: Yup.string().required('validation.required'),
 })
 
+/** Readers write the same card with or without spaces and colons. */
+const cardNumber = Yup.string().test('card', 'validation.card', (value) => !value?.trim() || /^[A-Za-z0-9]{4,32}$/.test(value.replace(/[\s:]/g, '')))
+
+export const cardSchema = Yup.object({ number: cardNumber.trim().required('validation.required') })
+
 const student = {
   fullName: requiredText(150),
   dateOfBirth: Yup.string()
@@ -31,4 +36,4 @@ const student = {
 }
 
 export const studentUpdateSchema = Yup.object(student)
-export const studentSchema = Yup.object({ ...student, consentGiven: Yup.boolean().oneOf([true], 'validation.consent') })
+export const studentSchema = Yup.object({ ...student, cardNumber, consentGiven: Yup.boolean().oneOf([true], 'validation.consent') })
