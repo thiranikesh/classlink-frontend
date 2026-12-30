@@ -19,6 +19,7 @@ const Classes = lazy(() => import('@/pages/office/Classes'))
 const Door = lazy(() => import('@/pages/office/Door'))
 const Fees = lazy(() => import('@/pages/office/Fees'))
 const Halls = lazy(() => import('@/pages/office/Halls'))
+const SmsHistory = lazy(() => import('@/pages/office/SmsHistory'))
 const Students = lazy(() => import('@/pages/office/Students'))
 const Settings = lazy(() => import('@/pages/owner/Settings'))
 const Staff = lazy(() => import('@/pages/owner/Staff'))
@@ -85,6 +86,7 @@ export default function AppRoutes() {
         <Route path="staff" element={<Staff />} />
         <Route path="messages" element={<Messages />} />
         <Route path="messages/:id" element={<Messages />} />
+        <Route path="sms" element={<SmsHistory />} />
         <Route path="audit-log" element={<AuditLog />} />
         <Route path="settings" element={<Settings />} />
       </Route>
@@ -100,6 +102,7 @@ export default function AppRoutes() {
         <Route path="exams/:id" element={<ExamDetails />} />
         <Route path="tests/:id" element={<TestDetails />} />
         <Route path="tests/:id/print" element={<PrintTest />} />
+        <Route path="sms" element={<SmsHistory />} />
         <Route path="audit-log" element={<AuditLog />} />
       </Route>
       <Route path="teacher" element={<ProtectedRoute role="TEACHER" />}>
