@@ -16,6 +16,7 @@ const ACTIONS = [
   'CLASS_FEE_CHANGED', 'ENROLMENT_STARTED', 'ENROLMENT_ENDED',
   'SESSION_CANCELLED', 'SESSION_MOVED', 'PUBLISHED_MARK_CHANGED', 'CONVERSATION_READ',
   'FEE_WAIVED', 'PAYMENT_VOIDED', 'CARD_REPLACED', 'CARD_REMOVED',
+  'ATTENDANCE_CHANGED', 'STUDENT_LET_IN',
   'INSTITUTE_APPROVED', 'INSTITUTE_SUSPENDED', 'INSTITUTE_REACTIVATED', 'INSTITUTE_LIMITS_CHANGED',
 ]
 
@@ -23,7 +24,7 @@ const FORMATS = {
   contactPhone: formatPhone, mobile: formatPhone, monthlyFee: formatMoney,
   month: formatMonth, startDate: formatDate, endDate: formatDate, startsAt: formatLocal, endsAt: formatLocal,
 }
-const VALUE_TEXTS = { role: 'roles', status: 'status', joinFeeRule: 'settings.joinFeeRules', logo: 'audit.logo', marks: 'audit.marks' }
+const VALUE_TEXTS = { role: 'roles', status: 'status', attendance: 'status', joinFeeRule: 'settings.joinFeeRules', logo: 'audit.logo', marks: 'audit.marks' }
 
 function valueText(name, value, t) {
   if (value === null || value === undefined || value === '') return '–'
