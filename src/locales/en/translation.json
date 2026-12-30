@@ -51,7 +51,8 @@
     "progress": "Student progress",
     "messages": "Messages",
     "fees": "Fees",
-    "door": "Door"
+    "door": "Door",
+    "sms": "SMS messages"
   },
   "roles": {
     "PLATFORM_ADMIN": "Platform admin",
@@ -92,7 +93,13 @@
     "NOT_ARRIVED": "Not arrived",
     "ABSENT": "Absent",
     "EXCUSED": "Excused",
-    "NOT_LET_IN": "Not let in"
+    "NOT_LET_IN": "Not let in",
+    "QUEUED": "Waiting",
+    "SENDING": "Sending",
+    "SENT": "Sent",
+    "FAILED": "Failed",
+    "UNCONFIRMED": "Not confirmed",
+    "NOT_SENT_LIMIT": "Not sent, limit reached"
   },
   "fields": {
     "instituteCode": "Institute code",
@@ -1142,5 +1149,16 @@
     "removeExcuse": "Remove excuse",
     "removeExcuseOf": "Remove the excuse of {{name}}",
     "removeExcuseText": "The student counts as absent again. If absences were already marked for this class, parents may get an SMS."
+  },
+  "sms": {
+    "description": "Every SMS sent to parents, students and staff, newest first.",
+    "message": "Message",
+    "to": "Sent to",
+    "time": "Time",
+    "search": "Search by mobile number",
+    "allStatuses": "All statuses",
+    "codeHidden": "Login code. Its text is hidden.",
+    "empty": "No SMS yet",
+    "emptyText": "Messages appear here when a card is tapped, marks are published or a class changes."
   }
 }

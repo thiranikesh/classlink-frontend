@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, MessagesSquare, ScanLine, Settings, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, Building2, CalendarDays, ChartLine, ClipboardList, DoorOpen, FolderOpen, GraduationCap, History, LayoutDashboard, ListChecks, MessageCircleQuestion, MessageSquareText, MessagesSquare, ScanLine, Settings, UsersRound, Wallet } from 'lucide-react'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 
 export const HOME = {
@@ -17,6 +17,7 @@ const materials = (to) => ({ to, label: 'nav.materials', icon: FolderOpen })
 const results = (to) => ({ to, label: 'nav.results', icon: ClipboardList })
 const door = (to) => ({ to, label: 'nav.door', icon: ScanLine })
 const fees = (to) => ({ to, label: 'nav.fees', icon: Wallet })
+const sms = (to) => ({ to, label: 'nav.sms', icon: MessageSquareText })
 /** The number of unread messages is added to this one. */
 export const MESSAGES = 'nav.messages'
 const messages = (to) => ({ to, label: MESSAGES, icon: MessagesSquare })
@@ -32,6 +33,7 @@ export const NAVIGATION = {
     fees('/owner/fees'),
     { to: '/owner/staff', label: 'nav.staff', icon: UsersRound },
     messages('/owner/messages'),
+    sms('/owner/sms'),
     { to: '/owner/audit-log', label: 'nav.auditLog', icon: History },
     { to: '/owner/settings', label: 'nav.settings', icon: Settings },
   ],
@@ -42,6 +44,7 @@ export const NAVIGATION = {
     { to: '/office/classes', label: 'nav.classes', icon: BookOpen },
     { to: '/office/halls', label: 'nav.halls', icon: DoorOpen },
     fees('/office/fees'),
+    sms('/office/sms'),
     { to: '/office/audit-log', label: 'nav.auditLog', icon: History },
   ],
   TEACHER: [timetable('/teacher'), { to: '/teacher/exams', label: 'nav.exams', icon: ClipboardList }, { to: '/teacher/progress', label: 'nav.progress', icon: ChartLine }, materials('/teacher/materials'), { to: '/teacher/questions', label: 'nav.questions', icon: MessageCircleQuestion }, messages('/teacher/messages')],
