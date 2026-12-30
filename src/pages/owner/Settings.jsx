@@ -99,6 +99,8 @@ export default function Settings() {
                 <FormField name="lateAfterMin" label={t('fields.lateAfterMin')} type="number" min={0} />
                 <FormField name="absentAfterMin" label={t('fields.absentAfterMin')} type="number" min={5} />
                 <FormField name="attendanceAlertRate" label={t('fields.attendanceAlertRate')} type="number" min={0} max={100} />
+                <FormField name="arrivalSmsEnabled" label={t('fields.arrivalSmsEnabled')} hint={t('settings.arrivalSmsHint')} as="switch" className="sm:col-span-2" />
+                <FormField name="departureSmsEnabled" label={t('fields.departureSmsEnabled')} hint={t('settings.paymentSmsHint')} as="switch" className="sm:col-span-2" />
               </Section>
               <Section title={t('settings.results')} text={t('settings.resultsText')}>
                 <FormField name="showRank" label={t('fields.showRank')} hint={t('settings.showRankHint')} as="switch" className="sm:col-span-2" />
