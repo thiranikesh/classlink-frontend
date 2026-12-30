@@ -6,6 +6,7 @@ import FormField from '@/components/common/FormField'
 import SubmitButton from '@/components/common/SubmitButton'
 import AuthCard from '@/components/layout/AuthCard'
 import { useAuth } from '@/hooks/useAuth'
+import { useInstituteProfile } from '@/hooks/useInstituteProfile'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 import { showFormError } from '@/lib/errors'
 import { HOME, setPasswordPath } from '@/routes/navigation'
@@ -17,6 +18,7 @@ export default function Login() {
   const { code = ADDRESS_INSTITUTE } = useParams()
   const { user, login } = useAuth()
   const navigate = useNavigate()
+  const { data: institute } = useInstituteProfile(code)
   if (user) return <Navigate to={HOME[user.role]} replace />
 
   const submit = async (values, helpers) => {
@@ -29,8 +31,9 @@ export default function Login() {
   }
   return (
     <AuthCard
+      institute={institute}
       title={t('auth.loginTitle')}
-      description={code ? t('auth.loginText', { code }) : t('auth.platformLoginText')}
+      description={code ? !institute && t('auth.loginText', { code }) : t('auth.platformLoginText')}
       footer={
         code && (
           <Link to={setPasswordPath(code)} className="font-medium text-primary hover:underline">
