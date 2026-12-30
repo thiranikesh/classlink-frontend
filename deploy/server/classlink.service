@@ -1,0 +1,23 @@
+[Unit]
+Description=ClassLink backend
+After=network.target mysql.service
+
+[Service]
+User=classlink
+# The backend reads its settings from .env in this folder
+WorkingDirectory=/opt/classlink
+# Small limits, because the server has 2 GB for several applications
+ExecStart=/usr/bin/java -Xms128m -Xmx384m -XX:+UseSerialGC -jar /opt/classlink/classlink.war
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=20
+# If memory runs out, stop this before MySQL or the other sites
+OOMScoreAdjust=500
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/classlink/storage
+
+[Install]
+WantedBy=multi-user.target
