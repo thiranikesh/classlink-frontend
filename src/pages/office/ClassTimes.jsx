@@ -1,4 +1,4 @@
-import { CalendarDays, Plus } from 'lucide-react'
+import { CalendarDays, Plus, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import DataTable from '@/components/common/DataTable'
@@ -8,6 +8,7 @@ import SessionMenu from '@/components/common/SessionMenu'
 import StatusBadge from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { useEndSlot, useSessions } from '@/hooks/useClasses'
+import AttendanceDialog from '@/pages/shared/AttendanceDialog'
 import SessionDialog from '@/pages/shared/SessionDialog'
 import { formatDate, formatLocal } from '@/lib/format'
 import { today } from '@/validation/studentSchemas'
@@ -19,6 +20,7 @@ function UpcomingDates({ classId }) {
   const { t } = useTranslation()
   const [page, setPage] = useState(0)
   const [changing, setChanging] = useState(null)
+  const [attendanceOf, setAttendanceOf] = useState(null)
   const query = useSessions({ classId, page, size: 5 })
   const columns = [
     {
@@ -57,16 +59,26 @@ function UpcomingDates({ classId }) {
       key: 'change',
       header: <span className="sr-only">{t('common.change')}</span>,
       className: 'px-2 text-right [td&]:align-top',
-      cell: (session) =>
-        canChange(session) && (
-          <SessionMenu label={t('sessions.change', { name: session.className, time: formatLocal(session.startsAt) })} onChoose={(action) => setChanging({ session, action })} />
-        ),
+      cell: (session) => {
+        const names = { name: session.className, time: formatLocal(session.startsAt) }
+        return (
+          canChange(session) && (
+            <>
+              <Button variant="ghost" size="icon-sm" aria-label={t('attendance.showOf', names)} onClick={() => setAttendanceOf(session.id)}>
+                <UsersRound />
+              </Button>
+              <SessionMenu label={t('sessions.change', names)} onChoose={(action) => setChanging({ session, action })} />
+            </>
+          )
+        )
+      },
     },
   ]
   return (
     <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <h2 className="border-b px-4 py-4 font-semibold">{t('classes.upcoming')}</h2>
       <DataTable columns={columns} query={query} onPageChange={setPage} empty={<EmptyState icon={CalendarDays} title={t('classes.noUpcoming')} />} />
+      {attendanceOf && <AttendanceDialog sessionId={attendanceOf} onClose={() => setAttendanceOf(null)} />}
       {changing && <SessionDialog {...changing} onClose={() => setChanging(null)} />}
     </section>
   )

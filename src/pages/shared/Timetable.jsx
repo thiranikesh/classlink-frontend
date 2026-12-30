@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks/useAuth'
 import { useChildren, useWeek } from '@/hooks/useTimetable'
 import { formatDate, formatLocal } from '@/lib/format'
-import { addDays, canChange, entriesOn, hasOpened, timeRange, weekday, weekStart } from '@/lib/timetable'
+import { addDays, canChange, entriesOn, timeRange, weekday, weekStart } from '@/lib/timetable'
 import { cn } from '@/lib/utils'
 import { HOME } from '@/routes/navigation'
 import { today } from '@/validation/studentSchemas'
@@ -41,7 +41,7 @@ function Entry({ session, movedAway, isTeacher, onChoose, onAttendance }) {
         )}
       </div>
       <p className={cn('text-xs text-muted-foreground', isOff && 'line-through')}>{[hall, !isTeacher && session.teacherName].filter(Boolean).join(' · ')}</p>
-      {isTeacher && !movedAway && hasOpened(session) && (
+      {isTeacher && !movedAway && session.status !== 'CANCELLED' && (
         <Button size="sm" variant="outline" className="mt-2 h-auto min-h-8 w-full whitespace-normal" onClick={() => onAttendance(session.id)} aria-label={t('attendance.showOf', { name: session.className, time: formatLocal(session.startsAt) })}>
           {t('attendance.title')}
         </Button>
