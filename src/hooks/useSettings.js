@@ -22,9 +22,19 @@ function toDataUrl(blob) {
   })
 }
 
-/** The logo needs the login token, so an <img> cannot load it from the API directly. */
+/** Null when the institute has no logo. It needs the login token, so an <img> cannot load it from the API directly. */
 export function useLogo(enabled) {
-  return useQuery({ queryKey: ['logo'], queryFn: () => instituteApi.getLogo().then(toDataUrl), enabled })
+  return useQuery({
+    queryKey: ['logo'],
+    queryFn: () =>
+      instituteApi.getLogo().then(toDataUrl, (error) => {
+        if (error.status === 404) return null
+        throw error
+      }),
+    enabled,
+    // It is on every page and rarely changes.
+    staleTime: Infinity,
+  })
 }
 
 /** Uploads the given file, or removes the logo when there is none. */
@@ -33,7 +43,7 @@ export function useChangeLogo() {
   return useMutation({
     mutationFn: (file) => (file ? instituteApi.uploadLogo(file) : instituteApi.removeLogo()),
     onSuccess: async (_, file) => {
-      if (!file) queryClient.removeQueries({ queryKey: ['logo'] })
+      if (!file) queryClient.setQueryData(['logo'], null)
       queryClient.setQueryData(['settings'], (settings) => settings && { ...settings, hasLogo: Boolean(file) })
       if (file) await queryClient.invalidateQueries({ queryKey: ['logo'] })
     },

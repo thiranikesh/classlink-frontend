@@ -1,13 +1,15 @@
 import { LogOut, Menu } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import LanguageSwitch from '@/components/common/LanguageSwitch'
+import InstituteLogo from '@/components/common/InstituteLogo'
 import Logo from '@/components/common/Logo'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import InstituteBanner from './InstituteBanner'
 
 function Navigation({ items, onNavigate }) {
   const { t } = useTranslation()
@@ -40,23 +42,38 @@ function Navigation({ items, onNavigate }) {
   )
 }
 
+/** The institute at the top of the menu. A platform admin belongs to none and sees ClassLink. */
+function Brand({ name, logo }) {
+  if (!name) return <Logo className="px-2 py-2 text-white" />
+  return (
+    <span className="flex flex-col items-center gap-3 px-2 pt-2 text-center">
+      <InstituteLogo name={name} src={logo} className="size-20 rounded-2xl text-2xl" />
+      <span className="line-clamp-3 text-lg leading-snug font-bold text-balance text-white wrap-anywhere" title={name}>
+        {name}
+      </span>
+    </span>
+  )
+}
+
 /** The frame around every page after login. */
-export default function AppShell({ user, items, onLanguageChange, onLogout }) {
+export default function AppShell({ user, logo, items, onLanguageChange, onLogout }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const place = user.instituteName ?? t('roles.PLATFORM_ADMIN')
+  const { pathname } = useLocation()
+  const isHome = items.some(({ to, end }) => end && to === pathname.replace(/\/$/, ''))
+  const name = user.instituteName
+  const poweredBy = name && <p className="mt-auto px-3 pt-4 text-center text-xs text-sidebar-foreground/70">{t('common.poweredBy')}</p>
 
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr] print:block">
       <a href="#content" className="sr-only z-50 rounded-md bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         {t('common.skipToContent')}
       </a>
-      <aside className="sticky top-0 hidden h-svh flex-col bg-sidebar p-4 text-sidebar-foreground lg:flex print:hidden">
-        <Logo className="px-2 py-2 text-white" />
-        <p className="mt-4 mb-3 truncate px-3 text-xs text-sidebar-foreground/70" title={place}>
-          {place}
-        </p>
+      <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto bg-sidebar p-4 text-sidebar-foreground lg:flex print:hidden">
+        <Brand name={name} logo={logo} />
+        <p className="mt-1 mb-4 px-3 text-center text-xs text-sidebar-foreground/70">{t(`roles.${user.role}`)}</p>
         <Navigation items={items} />
+        {poweredBy}
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -68,14 +85,15 @@ export default function AppShell({ user, items, onLanguageChange, onLogout }) {
                 {items.some(({ count }) => count > 0) && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full border-2 border-background bg-destructive" aria-hidden />}
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="border-0 bg-sidebar p-4 text-sidebar-foreground">
+            <SheetContent side="left" className="overflow-y-auto border-0 bg-sidebar p-4 text-sidebar-foreground">
               <SheetHeader className="p-0">
                 <SheetTitle>
-                  <Logo className="px-2 text-white" />
+                  <Brand name={name} logo={logo} />
                 </SheetTitle>
-                <SheetDescription className="px-3 text-sidebar-foreground/70">{place}</SheetDescription>
+                <SheetDescription className="px-3 text-center text-xs text-sidebar-foreground/70">{t(`roles.${user.role}`)}</SheetDescription>
               </SheetHeader>
               <Navigation items={items} onNavigate={() => setOpen(false)} />
+              {poweredBy}
             </SheetContent>
           </Sheet>
           <div className="ml-auto flex items-center gap-3">
@@ -90,6 +108,7 @@ export default function AppShell({ user, items, onLanguageChange, onLogout }) {
           </div>
         </header>
         <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 outline-none sm:px-6 print:max-w-none print:p-0">
+          {name && <InstituteBanner name={name} logo={logo} large={isHome} />}
           <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
             <Outlet />
           </Suspense>

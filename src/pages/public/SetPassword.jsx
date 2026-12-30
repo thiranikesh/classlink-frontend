@@ -9,6 +9,7 @@ import FormField from '@/components/common/FormField'
 import SubmitButton from '@/components/common/SubmitButton'
 import AuthCard from '@/components/layout/AuthCard'
 import { Button } from '@/components/ui/button'
+import { useInstituteProfile } from '@/hooks/useInstituteProfile'
 import { ADDRESS_INSTITUTE } from '@/lib/address'
 import { showFormError } from '@/lib/errors'
 import { loginPath } from '@/routes/navigation'
@@ -19,6 +20,7 @@ export default function SetPassword() {
   const { t } = useTranslation()
   const { code: instituteCode = ADDRESS_INSTITUTE } = useParams()
   const navigate = useNavigate()
+  const { data: institute } = useInstituteProfile(instituteCode)
   const [username, setUsername] = useState(null)
 
   const requestCode = async (values, helpers) => {
@@ -46,7 +48,7 @@ export default function SetPassword() {
 
   if (username === null) {
     return (
-      <AuthCard title={t('auth.setPasswordTitle')} description={t('auth.setPasswordText')} footer={backToLogin}>
+      <AuthCard institute={institute} title={t('auth.setPasswordTitle')} description={t('auth.setPasswordText')} footer={backToLogin}>
         <Formik key="request" initialValues={{ username: '' }} validationSchema={passwordCodeSchema} onSubmit={requestCode}>
           {({ isSubmitting, status }) => (
             <Form noValidate className="space-y-4">
@@ -62,7 +64,7 @@ export default function SetPassword() {
     )
   }
   return (
-    <AuthCard title={t('auth.enterCodeTitle')} description={t('auth.enterCodeText')} footer={backToLogin}>
+    <AuthCard institute={institute} title={t('auth.enterCodeTitle')} description={t('auth.enterCodeText')} footer={backToLogin}>
       <Formik key="save" initialValues={{ code: '', newPassword: '', confirmPassword: '' }} validationSchema={setPasswordSchema} onSubmit={save}>
         {({ isSubmitting, status }) => (
           <Form noValidate className="space-y-4">

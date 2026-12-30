@@ -3,12 +3,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
+import * as instituteApi from '@/api/instituteApi'
 import { AuthContext } from '@/context/AuthContext'
 import { apiBaseUrl } from '@/lib/address'
 import '@/lib/i18n'
 import AppRoutes from '@/routes/AppRoutes'
 import { loginPath, rememberLogin } from '@/routes/navigation'
+
+vi.mock('@/api/instituteApi')
 
 function open(path, auth) {
   render(
@@ -21,6 +24,20 @@ function open(path, auth) {
     </QueryClientProvider>,
   )
 }
+
+beforeEach(() => {
+  instituteApi.getInstituteProfile.mockRejectedValue({ status: 404 })
+})
+
+test('the login page shows the logo and name of the institute', async () => {
+  instituteApi.getInstituteProfile.mockResolvedValue({ name: 'ABC Institute', hasLogo: true })
+  instituteApi.publicLogoUrl.mockReturnValue('http://abc.localhost/logo')
+  open('/login')
+  expect(await screen.findByText('ABC Institute')).toBeInTheDocument()
+  expect(instituteApi.getInstituteProfile).toHaveBeenCalledWith('abc')
+  expect(document.querySelector('img[src="http://abc.localhost/logo"]')).toBeInTheDocument()
+  expect(screen.queryByText('Institute: abc')).not.toBeInTheDocument()
+})
 
 test('someone whose login ended returns to their institute login', () => {
   rememberLogin('abc')
