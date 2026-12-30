@@ -1,0 +1,29 @@
+#!/bin/bash
+# Run on the server: sudo classlink-certificate
+# Gets the HTTPS certificate for the main address and every institute, then turns the website on.
+# Certbot renews the certificate by itself, with the Cloudflare token kept in /root/.secrets.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
+HOST=classlink.thirannikesh.me
+TOKEN=/root/.secrets/cloudflare.ini
+SITE=/etc/nginx/sites-enabled/classlink
+
+read -rsp "Cloudflare API token (nothing shows while you paste it): " token; echo
+[ -n "$token" ] || { echo "No token was typed."; exit 1; }
+install -d -m 700 /root/.secrets
+install -m 600 /dev/null "$TOKEN"
+echo "dns_cloudflare_api_token = $token" > "$TOKEN"
+
+# Certbot itself asks whether you accept the terms of Let's Encrypt
+certbot certonly --dns-cloudflare --dns-cloudflare-credentials "$TOKEN" --dns-cloudflare-propagation-seconds 30 \
+    --cert-name "$HOST" -d "$HOST" -d "*.$HOST" --register-unsafely-without-email --keep-until-expiring \
+    --deploy-hook "systemctl reload nginx"
+
+ln -sfn /etc/nginx/sites-available/classlink "$SITE"
+if ! nginx -t; then
+    rm "$SITE"
+    echo "nginx did not accept the site, so it was turned off again. Your other sites are not affected."
+    exit 1
+fi
+systemctl reload nginx
+echo "Done. ClassLink is at https://$HOST"

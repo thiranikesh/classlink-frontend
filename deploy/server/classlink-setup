@@ -1,0 +1,83 @@
+#!/bin/bash
+# Run once on the server: sudo classlink-setup
+# Asks for the passwords, writes the backend's .env, creates the database and starts the backend.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
+DIR=/opt/classlink
+HOST=classlink.thirannikesh.me
+[ ! -e "$DIR/.ready" ] || { echo "ClassLink is already set up. Its settings are in $DIR/.env"; exit 1; }
+
+ask_password() {
+    local first second
+    while true; do
+        read -rsp "$1 (10 to 72 characters): " first; echo >&2
+        read -rsp "Type it again: " second; echo >&2
+        if [ "$first" != "$second" ]; then echo "They are not the same. Try again." >&2
+        elif [ "${#first}" -lt 10 ] || [ "$(printf %s "$first" | wc -c)" -gt 72 ]; then echo "Use 10 to 72 characters." >&2
+        else break; fi
+    done
+    # A backslash has a special meaning in the settings file
+    printf %s "${first//\\/\\\\}"
+}
+
+echo "Nothing shows on the screen while you type a password. That is normal."
+read -rp "Email for the platform admin: " admin_email
+admin_password=$(ask_password "Password for the platform admin")
+demo_password=$(ask_password "Password for everyone in the demo institute")
+read -rsp "Groq key (starts with gsk_), or just press Enter to leave the AI off: " groq_key; echo
+
+# Nobody needs to know these two, so they are made here and only kept in .env.
+# MySQL may insist on a capital letter, a small letter, a number and a symbol.
+db_password="Zq7-$(openssl rand -hex 24)"
+jwt_secret=$(openssl rand -hex 32)
+
+sql=$(cat <<SQL
+CREATE DATABASE IF NOT EXISTS classlink;
+CREATE USER IF NOT EXISTS 'classlink'@'localhost' IDENTIFIED BY '$db_password';
+ALTER USER 'classlink'@'localhost' IDENTIFIED BY '$db_password';
+GRANT ALL PRIVILEGES ON classlink.* TO 'classlink'@'localhost';
+SQL
+)
+echo "Now type the MySQL root password of this server."
+tries=1
+until mysql -u root -p <<< "$sql"; do
+    [ "$tries" -lt 3 ] || { echo "MySQL gave the error above, so ClassLink was not set up."; exit 1; }
+    tries=$((tries + 1))
+done
+
+install -o root -g classlink -m 640 /dev/null "$DIR/.env"
+cat > "$DIR/.env" <<ENV
+server.address=127.0.0.1
+server.port=8081
+server.forward-headers-strategy=native
+DB_URL=jdbc:mysql://localhost:3306/classlink
+DB_USERNAME=classlink
+DB_PASSWORD=$db_password
+JWT_SECRET=$jwt_secret
+REFRESH_COOKIE_SECURE=true
+CORS_ALLOWED_ORIGINS=https://$HOST
+APP_URL=https://$HOST
+SMS_PROVIDER=log
+GROQ_API_KEY=$groq_key
+STORAGE_FOLDER=$DIR/storage
+PLATFORM_ADMIN_EMAIL=$admin_email
+PLATFORM_ADMIN_PASSWORD=$admin_password
+DEMO_ENABLED=true
+DEMO_PASSWORD=$demo_password
+ENV
+
+echo "Starting ClassLink. This can take two minutes."
+systemctl enable --quiet classlink
+systemctl restart classlink
+for _ in $(seq 60); do
+    if curl -s -o /dev/null http://127.0.0.1:8081/; then
+        # Only needed to create the first admin
+        sed -i '/^PLATFORM_ADMIN_/d' "$DIR/.env"
+        touch "$DIR/.ready"
+        echo "ClassLink is running."
+        exit 0
+    fi
+    sleep 3
+done
+echo "ClassLink did not start. See why with: sudo journalctl -u classlink -n 50"
+exit 1
