@@ -16,6 +16,7 @@ import ProtectedRoute from './ProtectedRoute'
 // Loaded when first opened, so people do not download pages for other roles.
 const ClassDetails = lazy(() => import('@/pages/office/ClassDetails'))
 const Classes = lazy(() => import('@/pages/office/Classes'))
+const Door = lazy(() => import('@/pages/office/Door'))
 const Fees = lazy(() => import('@/pages/office/Fees'))
 const Halls = lazy(() => import('@/pages/office/Halls'))
 const Students = lazy(() => import('@/pages/office/Students'))
@@ -71,6 +72,7 @@ export default function AppRoutes() {
       )}
       <Route path="owner" element={<ProtectedRoute role="OWNER" />}>
         <Route index element={<Welcome />} />
+        <Route path="door" element={<Door />} />
         <Route path="students" element={<Students />} />
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
@@ -88,6 +90,7 @@ export default function AppRoutes() {
       </Route>
       <Route path="office" element={<ProtectedRoute role="OFFICE" />}>
         <Route index element={<Welcome />} />
+        <Route path="door" element={<Door />} />
         <Route path="students" element={<Students />} />
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
